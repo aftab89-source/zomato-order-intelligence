@@ -1,4 +1,4 @@
-"""Train delivery-time model. Run: python src/train_delivery_model.py"""
+﻿"""Train delivery-time model. Run: python src/train_delivery_model.py"""
 import os
 import joblib
 import pandas as pd
@@ -15,7 +15,7 @@ df = df[df["cancelled"] == 0].copy()
 
 # Time features
 df["hour"] = df["order_ts"].dt.hour
-df["dayofweek"] = df["order_ts"].dt.dayofweek
+df["dayofweek"] = df["order_ts"].dt.day_of_week
 df["is_weekend"] = (df["dayofweek"] >= 5).astype(int)
 
 target = "delivery_time_min"

@@ -1,4 +1,4 @@
-"""Train cancellation model. Run: python src/train_cancel_model.py"""
+﻿"""Train cancellation model. Run: python src/train_cancel_model.py"""
 import os
 import joblib
 import pandas as pd
@@ -12,7 +12,7 @@ df = pd.read_csv("data/orders_clean.csv", parse_dates=["order_ts"])
 
 # Time features
 df["hour"] = df["order_ts"].dt.hour
-df["dayofweek"] = df["order_ts"].dt.dayofweek
+df["dayofweek"] = df["order_ts"].dt.day_of_week
 df["is_weekend"] = (df["dayofweek"] >= 5).astype(int)
 
 target = "cancelled"
