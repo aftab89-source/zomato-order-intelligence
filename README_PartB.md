@@ -1,4 +1,4 @@
-\# Zomato Orders: Part B (Delivery Time and Cancellation Risk)
+# Zomato Orders: Part B (Delivery Time and Cancellation Risk)
 
 
 
@@ -6,33 +6,33 @@ Part B predicts how long a delivery will take and whether an order will be cance
 
 
 
-\## Folders
+## Folders
 
-\- `src/`: the Part B scripts
+- `src/`: the Part B scripts
 
-\- `models/`: the saved models
+- `models/`: the saved models
 
-\- `reports/figures/`: the Part B charts
+- `reports/figures/`: the Part B charts
 
 
 
-\## How to run
+## How to run
 
 Run the scripts in `src/` in order, starting with the cleaning script from Part A. Later scripts load models saved by earlier ones.
 
 
 
-\## Leakage
+## Leakage
 
-`refund\_issued` is not used in the cancellation model, because it is only known after an order is cancelled. `delivery\_time\_min` is not used there either.
+`refund_issued` is not used in the cancellation model, because it is only known after an order is cancelled. `delivery_time_min` is not used there either.
 
 
 
-\## Limitations
+## Limitations
 
-\- The data is synthetic, so real-world results may be different.
+- The data is synthetic, so real-world results may be different.
 
-\- Adding customer history, such as past cancellation rate, could improve the cancellation model.
+- Adding customer history, such as past cancellation rate, could improve the cancellation model.
 
 
 
