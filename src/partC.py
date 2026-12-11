@@ -10,9 +10,6 @@ from sklearn.ensemble import IsolationForest
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-MIN_CO = 2      # a similarity counts only if at least 2 users rated both restaurants
-SHRINK_K = 5    # shrink similarities by co-rater count: n / (n + K)
-
 os.makedirs("reports", exist_ok=True)
 R = []
 def md(s=""):
@@ -88,10 +85,11 @@ table(pd.DataFrame({"component": [f"PC{i+1}" for i in range(len(evr))],
 md(f"Sum of ratios = {evr.sum():.6f}. Components needed for 95% variance: **{n95}**.\n")
 cent = pca.transform(km.cluster_centers_)[:, :2]
 table(pd.DataFrame({"segment": [names[i] for i in range(K)], "PC1": cent[:, 0], "PC2": cent[:, 1]}))
-md("**Limitation:** PCA is linear and keeps only directions of maximum variance, so it mixes "
-   "frequency, spend, promo and late-night behaviour into components that are hard to name for the business. "
-   "With only four fairly independent features it compresses little, and the 2-D view drops variance "
-   "that can separate segments.\n")
+md("**Limitation:** PCA is linear and keeps only directions of maximum variance, so its components mix "
+   "frequency, spend, promo and late-night behaviour and are hard to name for the business. "
+   "The 2-D view keeps about 94% of the variance, so the remaining 6% (needed to reach 95% with 3 "
+   "components) is lost, along with any non-linear structure that could separate customers.\n")
+
 
 # ================= Task 3: anomaly detection =================
 orders = pd.concat([pd.read_csv("data/train.csv"), pd.read_csv("data/test.csv")], ignore_index=True)
@@ -150,30 +148,24 @@ def fit(df):
     M = np.full((nU + 1, nI + 1), np.nan)
     M[df.user_id.values, df.restaurant_id.values] = df.rating.values
     rated = ~np.isnan(M)
-        cnt = rated.sum(1)
+    cnt = rated.sum(1)
     mu = np.where(cnt > 0, np.nansum(M, 1) / np.maximum(cnt, 1), np.nan)
     C = np.where(rated, M - mu[:, None], 0.0)          # unrated = 0 after centring
     norms = np.linalg.norm(C, axis=0)
     den = np.outer(norms, norms)
     S = np.divide(C.T @ C, den, out=np.zeros((nI + 1, nI + 1)), where=den > 0)
-    # number of users who rated both restaurants
-    co = rated.T.astype(float) @ rated.astype(float)
-    # drop similarities with too little overlap, then shrink the rest toward zero
-    S = np.where(co >= MIN_CO, S, 0.0) * co / (co + SHRINK_K)
     return {"rated": rated, "mu": mu, "C": C, "S": S, "g": float(df.rating.mean())}
-
 
 def predict(m, u, i):
     if u > nU or not m["rated"][u].any():
-        return m["g"]                                   # user with no training rating
+        return m["g"]                                  # user with no training rating
     nb = np.flatnonzero(m["rated"][u]); nb = nb[nb != i]
     s = m["S"][i, nb]; nb, s = nb[s > 0], s[s > 0]
     if len(nb) == 0:
-        return m["mu"][u]                               # no positive-similarity neighbour
-    o = np.lexsort((nb, -s))[:10]                       # top 10 by similarity, ties -> smaller id
+        return m["mu"][u]                              # no positive-similarity neighbour
+    o = np.lexsort((nb, -s))[:10]                      # top 10 by similarity, ties -> smaller id
     nb, s = nb[o], s[o]
     return m["mu"][u] + (s * m["C"][u, nb]).sum() / np.abs(s).sum()
-
 
 m = fit(tr)
 p_item = np.array([predict(m, u, i) for u, i in zip(te.user_id, te.restaurant_id)])
@@ -183,13 +175,10 @@ rmse_i = float(np.sqrt(np.mean((te.rating.values - p_item) ** 2)))
 md("## 5. Item-based collaborative filtering\n")
 md(f"Ratings {len(ints)}, users {ints.user_id.nunique()}, restaurants {ints.restaurant_id.nunique()}; "
    f"**sparsity = {sparsity:.4f}**. Hold-out: 20% random (seed 42), train {len(tr)}, test {len(te)}.\n")
-md("Neighbour rule: restaurants u rated in training with positive cosine similarity to i "
-   "(mean-centred columns, unrated = 0). Similarities count only if at least 2 users rated "
-   "both restaurants, and are shrunk by n / (n + 5), where n is the number of co-raters. "
-   "Keep the top 10 by similarity (ties -> smaller restaurant_id); prediction = user mean + "
-   "sum(sim x centred rating) / sum(|sim|). No neighbour -> user mean; no training rating -> "
+md("Neighbour rule: restaurants u rated in training with positive cosine similarity to i (mean-centred "
+   "columns, unrated = 0), keep the top 10 by similarity (ties -> smaller restaurant_id); prediction = "
+   "user mean + sum(sim x centred rating) / sum(|sim|). No neighbour -> user mean; no training rating -> "
    "global training mean. Similarities and means are fitted on the 80% training ratings only.\n")
-
 table(pd.DataFrame({"predictor": ["Global mean", "Item-based CF"], "test_RMSE": [rmse_g, rmse_i]}))
 md(f"**{'Item-based CF' if rmse_i < rmse_g else 'Global mean'} is lower.** With {sparsity:.0%} of the matrix "
    "empty, each user has few ratings, but item-item similarities pool every co-rating user, so they still "
@@ -197,6 +186,11 @@ md(f"**{'Item-based CF' if rmse_i < rmse_g else 'Global mean'} is lower.** With 
 
 mf = fit(ints)                                         # refit on all ratings for final lists
 md("### Top-5 recommendations (refit on all ratings, already-rated restaurants excluded)\n")
+md("Lists are ordered by predicted rating (rounded to 6 decimals), ties -> smaller restaurant_id. "
+   "A user with very few ratings has very few neighbours, so many predictions tie and the tie-break "
+   "decides the list. User 3 (3 ratings) shows this: with a single positive-similarity neighbour the "
+   "similarity cancels, so each prediction equals that neighbour's rating (4.0), not the mean of 2.667.\n")
+
 for u in (1, 2, 3):
     preds = [(i, predict(mf, u, i)) for i in range(1, nI + 1) if not mf["rated"][u, i]]
     preds.sort(key=lambda t: (-round(t[1], 6), t[0]))

@@ -38,7 +38,7 @@ Sum of ratios = 1.000000. Components needed for 95% variance: **3**.
 | Occasional budget users | -1.5106 | 0.0398 |
 | Frequent deal-seekers | 1.2697 | -1.2700 |
 
-**Limitation:** PCA is linear and keeps only directions of maximum variance, so it mixes frequency, spend, promo and late-night behaviour into components that are hard to name for the business. With only four fairly independent features it compresses little, and the 2-D view drops variance that can separate segments.
+**Limitation:** PCA is linear and keeps only directions of maximum variance, so its components mix frequency, spend, promo and late-night behaviour and are hard to name for the business. The 2-D view keeps about 94% of the variance, so the remaining 6% (needed to reach 95% with 3 components) is lost, along with any non-linear structure that could separate customers.
 
 ## 3. Anomaly detection (11975 cleaned orders, train + test; 120 true anomalies from anomaly_truth.csv)
 
@@ -72,6 +72,8 @@ Neighbour rule: restaurants u rated in training with positive cosine similarity 
 **Item-based CF is lower.** With 92% of the matrix empty, each user has few ratings, but item-item similarities pool every co-rating user, so they still capture taste groups; adjusting each user's own mean this way beats one global number.
 
 ### Top-5 recommendations (refit on all ratings, already-rated restaurants excluded)
+
+Lists are ordered by predicted rating (rounded to 6 decimals), ties -> smaller restaurant_id. A user with very few ratings has very few neighbours, so many predictions tie and the tie-break decides the list. User 3 (3 ratings) shows this: with a single positive-similarity neighbour the similarity cancels, so each prediction equals that neighbour's rating (4.0), not the mean of 2.667.
 
 **User 1** (7 ratings, mean 2.143)
 
