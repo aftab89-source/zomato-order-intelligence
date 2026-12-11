@@ -19,6 +19,7 @@ python src/train_delivery_model.py
 python src/train_cancel_model.py
 python src/detect_anomalies.py
 python src/make_charts.py
+python src/partC.py
 ```
 
 ## 1. Data cleaning
@@ -68,6 +69,16 @@ The rule finds all 120 known anomalies perfectly, because the anomalies in this 
 Real-world fraud would be more varied and harder to detect.
 
 ![Anomalies](reports/figures/anomalies.png)
+
+## 5. Customer intelligence (Part C)
+PCA on customer behaviour, plus item-based collaborative filtering that recommends the top 5 restaurants for Users 1, 2 and 3.
+
+- Code: `src/partC.py`
+- Full report: [reports/partC_customer_intelligence.md](reports/partC_customer_intelligence.md)
+
+Users with few ratings (e.g. User 3, 3 ratings) get less varied recommendations, because predictions rely on only a few similar restaurants.
+
+
 
 ## Limitations & next steps
 - Synthetic data: results, especially the anomaly results, are likely to be better than on real data
