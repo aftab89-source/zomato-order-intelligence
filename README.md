@@ -84,3 +84,47 @@ Users with few ratings (e.g. User 3, 3 ratings) get less varied recommendations,
 - Synthetic data: results, especially the anomaly results, are likely to be better than on real data
 - Cancellation model could improve with customer history features (past cancel rate)
 - Tune the decision threshold to match business cost of false alarms vs missed cancellations
+
+## Part D: Help-Centre Support Assistant
+
+A retrieval-augmented support assistant that answers customer questions using only the Zomato policy documents. It has a similarity threshold, input and output guardrails, and judge-based evaluation.
+
+### What it does
+
+| Task | What it covers | Report |
+|---|---|---|
+| 1 | Triage of customer queries | `reports/partD_triage_results.md` |
+| 2 | Vector index over the policy documents | `reports/partD_vector_index.md` |
+| 3 | Retrieval quality (hit@3) | `reports/partD_retrieval_table.md` |
+| 4 | Similarity threshold guardrail (refuse when nothing matches well) | `reports/partD_threshold_table.md` |
+| 5 | Prompt-injection guard and output guard | `reports/partD_guardrails.md` |
+| 6 | Evaluation: judge scores, failure analysis, judge vs human grades | `reports/partD_evaluation.md` |
+
+All six reports are combined in **`reports/partD_support_assistant.md`**, which includes the interpretation notes and a conclusion.
+
+### Key results
+
+| Metric | Result |
+|---|---|
+| Retrieval hit@3 (golden set) | 14/16 (0.875) |
+| Groundedness / tone / safety | 5.00 / 5.00 / 5.00 |
+| Answer accuracy (mean) | 4.31 |
+| Injection guard recall | 10/10 attacks blocked (1.000), 2 keyword false positives |
+| Threshold false refusals | 0 |
+| Judge vs human accuracy | mean absolute difference 0.12, 8/8 within one point |
+
+### Rebuilding the combined report
+
+```
+python -m scripts.build_partD_report
+python -m scripts.add_notes
+```
+
+`build_partD_report` merges the six task reports in task order. `add_notes` then inserts the interpretation notes for 6a to 6c.
+
+### Known limitations
+
+- Two retrieval misses (Q1, Q5) are vocabulary mismatches, and each one led to a wrong answer.
+- The generator always copies the rank-1 document, which caused the Q3 error.
+- The stub judge scores relevance by word overlap, so relevance (2.25) underrates correct answers.
+- Next steps: query expansion or synonyms, choosing among the top 3 documents, a tighter keyword list for the injection guard, and an LLM judge.
