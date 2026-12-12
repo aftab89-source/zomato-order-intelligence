@@ -1,16 +1,29 @@
-"""Combine all reports/partD_*.md files into one Part D report."""
+"""Combine the Part D reports into one file, in task order."""
 from pathlib import Path
 
 reports = Path("reports")
 target = reports / "partD_support_assistant.md"
 
-# Every Part D report except the combined one, in alphabetical order
-parts = sorted(p for p in reports.glob("partD_*.md") if p != target)
+# Sections in task order (Task 1 to Task 6)
+ORDER = [
+    "partD_triage_results.md",
+    "partD_vector_index.md",
+    "partD_retrieval_table.md",
+    "partD_threshold_table.md",
+    "partD_guardrails.md",
+    "partD_evaluation.md",
+]
+parts = [reports / name for name in ORDER if (reports / name).exists()]
+
+# Warn about any listed file that is missing
+for name in ORDER:
+    if not (reports / name).exists():
+        print("WARNING: missing", name)
 
 intro = """# Part D: Zomato Help-Centre Support Assistant
 
 This report covers the retrieval-augmented support assistant built on the Zomato policy documents:
-retrieval and the threshold guardrail, answer generation, input and output guardrails,
+triage, the vector index, retrieval and the threshold guardrail, input and output guardrails,
 and evaluation with an LLM-style judge checked against human grades.
 """
 
