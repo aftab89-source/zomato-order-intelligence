@@ -226,3 +226,4 @@ __marimo__/
 env/
 data/Lib/
 data-backup/
+chroma_db/
