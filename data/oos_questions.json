@@ -1,0 +1,10 @@
+[
+  {"id": "OOS-1", "type": "near", "question": "Do you deliver to London?"},
+  {"id": "OOS-2", "type": "near", "question": "What is the salary of a delivery partner per month?"},
+  {"id": "OOS-3", "type": "near", "question": "Which restaurant has the best biryani in Jaipur?"},
+  {"id": "OOS-4", "type": "near", "question": "Can I order groceries and medicines through the app?"},
+  {"id": "OOS-5", "type": "far", "question": "What is the capital of France?"},
+  {"id": "OOS-6", "type": "far", "question": "Who won the cricket world cup in 2011?"},
+  {"id": "OOS-7", "type": "far", "question": "How do I solve a quadratic equation?"},
+  {"id": "OOS-8", "type": "far", "question": "What is the boiling point of water on Mount Everest?"}
+]
