@@ -7,7 +7,6 @@ Cleaning, delivery-time prediction, cancellation prediction and anomaly detectio
 data/            raw + cleaned data, flagged orders
 src/             all scripts
 models/          saved models (.joblib)
-reports/figures/ charts
 ```
 
 ## How to run
@@ -39,8 +38,6 @@ Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 
 The model cuts error by ~68% compared with the baseline.
 
-![Predicted vs actual](reports/figures/delivery_pred_vs_actual.png)
-![Delivery by weather](reports/figures/delivery_by_weather.png)
 
 ## 3. Cancellation model
 Gradient boosting classifier with `class_weight="balanced"` (only 6.6% of orders are cancelled).
@@ -56,7 +53,6 @@ Gradient boosting classifier with `class_weight="balanced"` (only 6.6% of orders
 The model catches 43% of cancellations, and its flags are ~3× more precise than random.
 Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score ~0.93.
 
-![Cancel by weather](reports/figures/cancel_by_weather.png)
 
 ## 4. Anomaly detection
 Compared an Isolation Forest with a robust z-score rule (order value vs the city median).
@@ -68,7 +64,6 @@ Compared an Isolation Forest with a robust z-score rule (order value vs the city
 The rule finds all 120 known anomalies perfectly, because the anomalies in this dataset were created by inflating order value.
 Real-world fraud would be more varied and harder to detect.
 
-![Anomalies](reports/figures/anomalies.png)
 
 <!-- merged from README_PartB.md -->
 
@@ -86,7 +81,6 @@ Part B predicts how long a delivery will take and whether an order will be cance
 
 - `models/`: the saved models
 
-- `reports/figures/`: the Part B charts
 
 
 
