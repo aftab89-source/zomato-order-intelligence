@@ -234,3 +234,10 @@ data/train_constant.csv
 *.jsonl
 data/train_constant.csv
 docs/columns.txt
+
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.ipynb
+reports/figures/
