@@ -1,0 +1,24 @@
+{
+  "run_at": "2026-12-13T17:01:53",
+  "n": 200,
+  "endpoints": {
+    "/predict/eta": {
+      "ok": 200,
+      "errors": 0,
+      "mean_ms": 26.43,
+      "p50_ms": 24.79,
+      "p95_ms": 41.64,
+      "p99_ms": 76.02,
+      "max_ms": 131.84
+    },
+    "/predict/cancel-risk": {
+      "ok": 200,
+      "errors": 0,
+      "mean_ms": 13.48,
+      "p50_ms": 12.98,
+      "p95_ms": 16.05,
+      "p99_ms": 18.47,
+      "max_ms": 30.97
+    }
+  }
+}

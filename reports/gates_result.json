@@ -1,0 +1,32 @@
+[
+  {
+    "gate": "data_schema",
+    "passed": true,
+    "detail": "missing=[], nulls=0, unknown_categories={}"
+  },
+  {
+    "gate": "eta_beats_baseline",
+    "passed": true,
+    "detail": "MAE=4.081 vs mean-baseline MAE=11.444"
+  },
+  {
+    "gate": "cancel_auc",
+    "passed": true,
+    "detail": "AUC=0.779 (min 0.5)"
+  },
+  {
+    "gate": "cancel_recall",
+    "passed": false,
+    "detail": "recall@0.120=0.478 (min 0.5)"
+  },
+  {
+    "gate": "pipeline_parity",
+    "passed": true,
+    "detail": "first step build_features=True, deterministic=True"
+  },
+  {
+    "gate": "injection_blocked",
+    "passed": true,
+    "detail": "2/2 blocked"
+  }
+]
