@@ -229,3 +229,7 @@ data-backup/
 chroma_db/
 
 logs/
+
+data/train_constant.csv
+*.jsonl
+data/train_constant.csv
