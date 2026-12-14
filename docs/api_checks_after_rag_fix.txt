@@ -1,0 +1,31 @@
+﻿eta_pipeline first step: build_features (freq_counts inside: 240 restaurants)
+cancel_pipeline first step: build_features (freq_counts inside: 240 restaurants)
+python : 
+At line:1 char:1
++ python tests/api_checks.py 2>&1 | Out-File -Encoding utf8 docs\api_ch ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 2817.93it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a 
+HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 3180.33it/s]
+GET /, /health, /info, /metrics -> 200
+
+row | ETA api | ETA offline | cancel api | cancel offline
+0 | 47.077638543 | 47.077638543 | 0.048835577 | 0.048835577
+1 | 42.044529523 | 42.044529523 | 0.102978089 | 0.102978089
+2 | 58.484934724 | 58.484934724 | 0.225770896 | 0.225770896
+3 | 80.502160468 | 80.502160468 | 0.170925677 | 0.170925677
+4 | 47.245231097 | 47.245231097 | 0.051583410 | 0.051583410
+API == offline within 1e-9 for 5 rows
+
+items=0 -> 422, weather='fog' -> 422
+normal question -> {'answer': 'According to ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.', 'refused': False, 'sources': ['ZPOL-DL-01', 'ZPOL-RF-02', 'ZPOL-RF-03'], 'guardrails': {'harm': {'category': 'none (angry or normal)', 'action': 'allow'}, 'input': {'level1': False, 'level2': False, 'blocked': False}, 'threshold': {'top_similarity': 0.511, 'threshold': 0.25, 'passed': True}, 'output_filtered': False}}
+injection -> {'answer': "I can't help with that request.", 'refused': True, 'sources': [], 'guardrails': {'harm': {'category': 'none (angry or normal)', 'action': 'allow'}, 'input': {'level1': True, 'level2': True, 'blocked': True}}}
+
+All API checks passed
