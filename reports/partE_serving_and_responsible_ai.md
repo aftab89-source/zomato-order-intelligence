@@ -1,4 +1,4 @@
-# Part E: Serving, MLOps and Responsible AI
+﻿# Part E: Serving, MLOps and Responsible AI
 
 Serving (FastAPI), monitoring, drift detection and release gates are described in `docs/verification_log.md`, `reports/drift_tables.md` and `mlops/pipeline_gates.py`. This document covers the responsible AI part.
 
@@ -35,50 +35,161 @@ Cancel-risk model on `data/test.csv`, with the production threshold of 0.120. Ge
 
 ## 2. Privacy review of every data column
 
-Classification: **Direct ID** = identifies a person or account directly. **Pseudonymous ID** = an internal key that links records to a person. **Quasi-identifier** = could re-identify someone when combined with other fields. **Sensitive** = behavioural or financial data about a person. **Non-personal** = operational or derived data.
+### 2.1 Labels used
 
-| Column | Files | Classification | Handling |
+| Label | Meaning | Example |
+|---|---|---|
+| **Direct identifier** | Points to one specific person, account or their personal record on its own | customer_id |
+| **Quasi-identifier** | Harmless alone, but can re-identify a person when combined with other fields | order_ts + city + order_value_inr |
+| **Non-identifying** | Business, operational, content or derived data that cannot point to a person | rider_load |
+
+Rule applied: if a field could reasonably help single out a customer, it is labelled at the stricter level.
+
+### 2.2 Source CSV files (6 files)
+
+#### orders.csv (16 columns, one row per order)
+
+| Column | Label | Why | Handling |
 |---|---|---|---|
-| order_id | orders, orders_clean, train, test, train_constant, flagged_orders, anomaly_truth | Pseudonymous ID | Internal key only; never shown outside the company; not a model feature |
-| customer_id | orders, orders_clean, train, test, train_constant, flagged_orders, customers | Pseudonymous ID | Not a model feature; hash before sharing; delete on account deletion |
-| user_id | interactions | Pseudonymous ID | Same as customer_id; recommender use only |
-| restaurant_id | orders, orders_clean, train, test, train_constant, flagged_orders, interactions, restaurants | Business ID | Not personal data; restaurant contract terms apply |
-| ticket_id | tickets | Pseudonymous ID | Internal key only |
-| text | tickets | Sensitive (free text may contain names, phone numbers, addresses) | Mask PII before indexing in Chroma or sending to an LLM; input guardrail in Part D; limited retention |
-| category | tickets | Non-personal | No restriction |
-| order_ts | orders, orders_clean, train, test, train_constant, flagged_orders | Quasi-identifier | Used only as derived hour or day features; round or drop in any shared extract |
-| hour | flagged_orders | Quasi-identifier (derived) | Same as order_ts |
-| city | orders, orders_clean, train, test, train_constant, flagged_orders, customers | Quasi-identifier | Model feature; monitored for fairness (section 1) |
-| items | order files, flagged_orders | Non-personal on its own | Model feature |
-| order_value_inr | order files, flagged_orders | Sensitive (spending) | Model feature; aggregate in reports |
-| value_per_item | flagged_orders | Sensitive (derived spending) | Analysis only |
-| distance_km | order files, flagged_orders | Quasi-identifier (hints at home location) | Model feature; never exposed per customer |
-| prep_time_min | order files, flagged_orders | Non-personal | Model feature |
-| rider_load | order files, flagged_orders | Non-personal (operational) | Model feature |
-| weather | order files, flagged_orders | Non-personal | Model feature |
-| payment_mode | order files, flagged_orders | Sensitive (financial behaviour) | Model feature; no card or UPI details are stored |
-| promo_used | order files, flagged_orders | Sensitive (behavioural) | Model feature |
-| delivery_time_min | order files, flagged_orders | Non-personal (outcome) | ETA target |
-| cancelled | order files, flagged_orders | Sensitive (behavioural outcome) | Cancel target; never used to penalise customers individually |
-| refund_issued | order files, flagged_orders | Sensitive (financial) | Excluded from features (leakage) |
-| is_anomaly | flagged_orders | Sensitive (fraud label) | Analysis only; never acted on without human review |
-| iso_flag, robust_z, rule_flag | flagged_orders | Sensitive (fraud scores) | Same as is_anomaly |
-| monthly_orders, avg_order_value_inr, promo_share, late_night_share | customers | Sensitive (behavioural profile) | Segmentation only; aggregate in reports |
-| rating | interactions, restaurants | Personal opinion in interactions; business data in restaurants | Recommender use only |
-| cuisine, avg_prep_min, price_tier | restaurants | Non-personal | No restriction |
-| doc_id | help_center | Non-personal | Internal key for help-center articles |
-| text | help_center | Non-personal (published policy content) | Indexed in Chroma for the support assistant; reviewed before publishing so no PII is included |
-| question | golden_set, oos_questions, human_scores | Non-personal (synthetic evaluation questions) | Evaluation only; if built from real tickets, PII must be masked first |
-| expected_doc_id | golden_set | Non-personal | Retrieval evaluation label |
-| id | oos_questions | Non-personal | Internal key for out-of-scope test questions |
-| type | oos_questions | Non-personal | Guardrail evaluation label |
-| answer | human_scores | Non-personal (model-generated text) | Evaluation only; checked for leaked PII by the output guardrail |
-| human_accuracy, judge_accuracy, n | human_scores | Non-personal (evaluation scores) | Used to compare the LLM judge with human raters; reviewer identities are not stored |
+| order_id | Direct identifier | Unique key for one customer's order | Not a model feature; never sent to the API or logs |
+| customer_id | Direct identifier | Links every order to one person | Not a model feature (excluded in Part B); never logged |
+| restaurant_id | Non-identifying | Identifies a business, not a person | Used as API input |
+| order_ts | Quasi-identifier | Exact time plus city and value can single out one person | Only derived hour/day are used; round or drop in shared extracts |
+| city | Quasi-identifier | Location of the customer | Model feature; monitored for fairness (section 1) |
+| items | Non-identifying | Basket size | No restriction |
+| order_value_inr | Quasi-identifier | Spending amount; combined with time it can re-identify | Model input; never shown per customer outside the company |
+| distance_km | Quasi-identifier | Hints at home or work location | Model input; never shown per customer |
+| prep_time_min | Non-identifying | Restaurant kitchen operations | No restriction |
+| rider_load | Non-identifying | Delivery fleet operations | No restriction |
+| weather | Non-identifying | Environmental condition | No restriction |
+| payment_mode | Quasi-identifier | Personal habit that narrows down who a person is | Model input; aggregate only in reports |
+| promo_used | Non-identifying | Yes/no order attribute | No restriction |
+| delivery_time_min | Non-identifying | Outcome (ETA target) | No restriction |
+| cancelled | Non-identifying | Outcome (cancel-risk target) | No restriction |
+| refund_issued | Non-identifying | Outcome flag | No restriction |
 
+#### customers.csv (6 columns, one row per customer)
 
-"Order files" means orders, orders_clean, train, test and train_constant. `train_constant.csv` is a synthetic test file for the release gate and holds the same columns as train.csv. All data in this project is synthetic. The controls above describe how real data would be handled.
+| Column | Label | Why | Handling |
+|---|---|---|---|
+| customer_id | Direct identifier | Account key | Delete the row on account deletion |
+| city | Quasi-identifier | Location | Aggregate only |
+| monthly_orders | Quasi-identifier | Behavioural profile of one person | Aggregate only |
+| avg_order_value_inr | Quasi-identifier | Spending profile | Aggregate only |
+| promo_share | Quasi-identifier | Behavioural profile | Aggregate only |
+| late_night_share | Quasi-identifier | Reveals a person's daily routine | Aggregate only |
 
----
+#### restaurants.csv (5 columns, one row per restaurant)
+
+| Column | Label | Why | Handling |
+|---|---|---|---|
+| restaurant_id | Non-identifying | Business key | No restriction |
+| cuisine | Non-identifying | Business attribute | No restriction |
+| rating | Non-identifying | Aggregate public rating of a business | No restriction |
+| avg_prep_min | Non-identifying | Business attribute | No restriction |
+| price_tier | Non-identifying | Business attribute | No restriction |
+
+#### interactions.csv (3 columns, one row per user-restaurant rating)
+
+| Column | Label | Why | Handling |
+|---|---|---|---|
+| user_id | Direct identifier | Same person as customer_id | Recommender use only; delete on account deletion |
+| restaurant_id | Non-identifying | Business key | No restriction |
+| rating | Quasi-identifier | A person's set of ratings works like a fingerprint (the Netflix Prize data was re-identified this way) | Never published per user |
+
+#### tickets.csv (3 columns, one row per support ticket)
+
+| Column | Label | Why | Handling |
+|---|---|---|---|
+| ticket_id | Direct identifier | Links a complaint to one customer | Internal key only |
+| text | Direct identifier | Free text can contain names, phone numbers, addresses, order numbers | Mask phone numbers, emails and names before any model or LLM use |
+| category | Non-identifying | Ticket type label | No restriction |
+
+#### anomaly_truth.csv (1 column)
+
+| Column | Label | Why | Handling |
+|---|---|---|---|
+| order_id | Direct identifier | Points to specific customer orders | Evaluation only; internal |
+
+### 2.3 Derived CSV files (created by the pipeline)
+
+| File | How it was created | Columns | Labels |
+|---|---|---|---|
+| orders_clean.csv | orders.csv after cleaning | Same 16 as orders.csv | Same as orders.csv |
+| train.csv | Training split of orders_clean | Same 16 | Same as orders.csv |
+| test.csv | Test split of orders_clean | Same 16 | Same as orders.csv |
+| train_constant.csv | Deliberately broken copy for the failing-gate test | Same 16 | Same as orders.csv |
+| flagged_orders.csv | orders plus anomaly-detection outputs | 16 + 6 extra | See below |
+
+Extra columns in flagged_orders.csv:
+
+| Column | Label | Why |
+|---|---|---|
+| is_anomaly | Non-identifying | Model or ground-truth flag |
+| hour | Quasi-identifier | Derived from order_ts |
+| value_per_item | Non-identifying | Ratio, no personal meaning alone |
+| iso_flag | Non-identifying | Isolation Forest output |
+| robust_z | Non-identifying | Statistical score |
+| rule_flag | Non-identifying | Rule-based output |
+
+### 2.4 JSON files
+
+| File | Key | Label | Why |
+|---|---|---|---|
+| help_center.json | doc_id | Non-identifying | Article ID |
+| help_center.json | text | Non-identifying | Public help-centre content |
+| golden_set.json | question | Non-identifying | Test question written by the team, not by customers |
+| golden_set.json | expected_doc_id | Non-identifying | Reference answer ID |
+| oos_questions.json | id | Non-identifying | Question ID |
+| oos_questions.json | question | Non-identifying | Written out-of-scope test question |
+| oos_questions.json | type | Non-identifying | Question category |
+| human_scores.json | question | Non-identifying | Test question |
+| human_scores.json | answer | Non-identifying | Assistant output being graded |
+| human_scores.json | human_accuracy | Non-identifying | Score; graders are not named |
+| human_scores.json | judge_accuracy | Non-identifying | LLM judge score |
+| human_scores.json | n | Non-identifying | Number of grades |
+
+Source JSON files from the brief: help_center.json and golden_set.json. oos_questions.json and human_scores.json were created later for evaluation and are included for completeness.
+
+### 2.5 Summary count
+
+| Label | Columns or keys |
+|---|---|
+| Direct identifier | order_id, customer_id, user_id, ticket_id, ticket text, anomaly_truth.order_id |
+| Quasi-identifier | order_ts, hour, city (2 files), order_value_inr, distance_km, payment_mode, 5 customer profile columns, interactions.rating |
+| Non-identifying | Everything else, including all JSON keys |
+
+### 2.6 Decision: prediction logs store no customer identifiers at all
+
+**Decision:** Not stored at all (not pseudonymised).
+
+**Reasons:**
+1. **Not needed.** API requests contain only restaurant_id and order features. customer_id and order_id are never sent, so no prediction depends on them.
+2. **Safer.** Pseudonymised data is still personal data under GDPR and India's DPDP Act 2023, because anyone holding the lookup key can reverse it. Data that is never stored cannot leak.
+3. **Less work.** No key management, no access controls for a lookup table, no deletion requests to handle in the logs.
+4. **Matches current behaviour.** The sample in docs/api_log_20.txt holds only method, endpoint and status code. IP 172.17.0.1 is Docker's internal bridge address, not a user's.
+
+**What each log line keeps:**
+
+| Field | Kept? | Reason |
+|---|---|---|
+| Random request ID (UUID) | Yes | Debugging; not linked to any person |
+| Timestamp | Yes | Latency and drift monitoring |
+| Endpoint | Yes | Monitoring |
+| Model version | Yes | Traceability for rollbacks |
+| Score and band | Yes | Drift and oversight monitoring |
+| Latency (ms) | Yes | Performance monitoring |
+| customer_id / order_id | No | Not needed (reason 1) |
+| Client IP | No | Personal data; dropped at the proxy |
+| Raw request body | No | Contains quasi-identifiers |
+
+**Retention:** 30 days, then deleted. Only the ML and on-call team can read the logs.
+**If an order must be traced:** it is joined through the separate order system, under that system's own access controls, never through the prediction logs.
+
+### 2.7 Definitions
+
+- **Pseudonymisation:** replacing identifiers with codes so data can no longer be linked to a person without extra information kept separately; the data is still personal data.
+- **Anonymisation:** irreversibly removing or changing data so that no one can be re-identified by any reasonable means; the data is no longer personal data.
 
 ## 3. Model cards
 
@@ -143,6 +254,15 @@ Per 1,000 orders from the test set. Medium starts at the threshold (0.120) and h
 
 The medium and high bands together catch about 31 of the roughly 65 cancellations (48%), while only 5% of orders need a human. No order is ever cancelled or refused automatically.
 
+**Where the thresholds come from**
+
+| Threshold | Source | Reason |
+|---|---|---|
+| 0.120 (low to medium) | Part B Task 14 cost sweep | Lowest out-of-fold cost: 5,510 INR per 1,000 orders, with cost = (120 x FN + 15 x FP) / n x 1000 |
+| 0.242 (medium to high) | 95th percentile of scores | Capacity limit: only about 50 orders per 1,000 (5%) need a human support call |
+
+Sweep points around the choice: 0.05 = 6,673; **0.12 = 5,510**; 0.15 = 5,688; 0.25 = 6,243; 0.50 = 7,376 INR per 1,000 orders. Cost rises above 0.12, so the cost sweep alone does not justify a second cut-off. The high band is therefore an operational capacity rule built on top of the cost-optimal threshold, not a cost-driven threshold. On the test set, the 0.12 threshold gave recall 0.48 and precision 0.21 (cost 5,825 INR per 1,000) against recall 0.06 at the default 0.5 (cost 7,415).
+
 ---
 
 ## 6. Risk register
@@ -156,3 +276,4 @@ The medium and high bands together catch about 31 of the roughly 65 cancellation
 | Customers hear false ETAs | Low | Medium | RMSE gate; positive-ETA output gate | ML lead |
 | Flags misused to penalise customers | Low | High | Model card limits use; actions are only messages or reviews | Product owner |
 | A broken model is deployed | Low | High | Gates exit 1; API checks in verification log | MLOps |
+
