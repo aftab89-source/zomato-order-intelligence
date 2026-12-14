@@ -207,3 +207,44 @@ docker run -p 8000:8000 zomato-api
 - Each city has only about 27-37 cancellations in the test set, so the fairness numbers are noisy.
 - All data is synthetic. The privacy controls describe how real data would be handled.
 - No order is ever cancelled or refused automatically.
+
+## Part D and Part E: Support assistant and API (work in progress)
+
+### Free-path choices
+- Embedding model: `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional, run locally)
+- Re-ranker: `cross-encoder/ms-marco-MiniLM-L-6-v2` (run locally)
+- Language model: CHANGE_ME (either "Qwen 2.5 0.5B run locally" or "deterministic stub")
+- Docker: used. The API runs in a container called `zomato-api`.
+
+### RAG retrieval fix (14 December 2026)
+- Each policy ID now appears only once in the top 3 results.
+- Queries are expanded with policy terms (for example, late becomes delay, credit, promised arrival time), so "refund for a late order" now finds `ZPOL-DL-01`.
+- The off-topic check still uses the original question, so off-topic questions are still refused.
+
+| Question | Top policy |
+|---|---|
+| How do I get a refund for a late order? | ZPOL-DL-01 |
+| My item was missing from the order | ZPOL-RF-01 |
+| I cancelled before the restaurant accepted | ZPOL-RF-02 |
+| The rider is not answering my calls | ZPOL-DL-02 |
+| Can I cancel after food is being prepared? | ZPOL-RF-03 |
+
+### API checks
+Command (run from the repository root):
+```
+PYTHONPATH=. python tests/api_checks.py
+```
+Result: `All API checks passed`, exit code 0. The API and offline predictions match within 1e-9, invalid input returns 422, and the prompt injection is refused.
+The full output is saved in `docs/api_checks_after_rag_fix.txt`.
+
+### How to run the API
+With Docker:
+```
+docker build -t zomato-order-intelligence .
+docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
+```
+Without Docker:
+```
+PYTHONPATH=. uvicorn app.main:app --port 8000
+```
+Then open http://localhost:8000/docs in a browser to try the endpoints.
