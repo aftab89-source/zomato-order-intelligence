@@ -168,3 +168,5 @@ RELEASE BLOCKED
 ```
 
 - Why a 5 percent minimum minority share: below about 5 percent cancellations, a model can look accurate by almost never predicting a cancellation, and with so few positive cases the PR-AUC and the decision threshold become unstable from one retrain to the next. Our training data has a 6.5 percent share, so it passes, but it is close enough to the limit that a drop in cancellations would block the release instead of silently shipping a weaker model.
+
+Note: the release gate recomputes its own mean baseline (14.499); the official Part B baseline is 14.213 (reports/partB_eta_model.md). The target is met under both.
