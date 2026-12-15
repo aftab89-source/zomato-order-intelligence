@@ -75,6 +75,22 @@ Real-world fraud would be more varied and harder to detect.
 
 Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the gradient-boosting model.
 
+## Free-path choices
+
+| Dependency | What I used |
+|---|---|
+| Python stack | Python 3.12, CPU only, standard pip wheels on Windows; exact versions pinned in `requirements.txt` |
+| Language model | Triage: Qwen2.5-0.5B-Instruct via transformers on CPU (`app/triage.py`). Answers: deterministic stub by default (top retrieved policy sentences, `app/rag.py`); a local model can be enabled with the env var `RAG_LLM=<hf model name>`. Judge: overlap-based stub scorer (`scripts/partD_evaluate.py`). |
+| Embedding model | sentence-transformers/all-MiniLM-L6-v2 (384-dimensional), run locally (`app/rag.py`) |
+| Cross-encoder re-ranker | cross-encoder/ms-marco-MiniLM-L-6-v2, run locally; re-ranks the top 20 candidates after hybrid retrieval (dense + BM25, fused with RRF k=60) (`app/rag.py`) |
+
+| Vector store | ChromaDB, in-process with local persistence |
+| BM25 | rank-bm25 |
+| Text splitter | langchain-text-splitters 1.2.0 (RecursiveCharacterTextSplitter, chunk_size=300, chunk_overlap=0) (`scripts/partD_build_index.py`) |
+| Docker | Image built and run locally; commands and output in the verification log |
+| API test client | httpx (for FastAPI TestClient) |
+
+
 
 
 ### Folders
