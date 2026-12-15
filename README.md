@@ -1,4 +1,4 @@
-# Zomato Orders – Capstone Project
+﻿# Zomato Orders – Capstone Project
 **Live dashboard:** https://zomato-order-intelligence-njakyp8gseizc5w4cfricm.streamlit.app
 
 
@@ -10,70 +10,6 @@ data/            raw + cleaned data, flagged orders
 src/             all scripts
 models/          saved models (.joblib)
 ```
-
-## How to run
-```
-pip install pandas scikit-learn joblib matplotlib
-python src/clean_orders.py
-python src/explore.py
-python src/train_delivery_model.py
-python src/train_cancel_model.py
-python src/detect_anomalies.py
-python src/make_charts.py
-python src/partC.py
-```
-
-## 1. Data cleaning
-- 12,400 rows → 12,000 after removing 400 duplicates
-- Two date formats parsed (0 failures), city names standardised to 5 cities
-- Dropped rows with `items = 0` → **11,975 clean rows**, 0 missing values
-
-## 2. Delivery-time model
-Gradient boosting regressor, time-based split (oldest 80% train / newest 20% test).
-Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
-
-| Metric | Value |
-|---|---|
-| Baseline MAE (predict mean) | 11.17 min |
-| **Model MAE** | **3.61 min** |
-| R² | 0.883 |
-
-The model cuts error by ~68% compared with the baseline.
-
-
-## 3. Cancellation model
-Gradient boosting classifier with `class_weight="balanced"` (only 6.6% of orders are cancelled).
-`refund_issued` and `delivery_time_min` excluded as leakage.
-
-| Metric | Value |
-|---|---|
-| ROC-AUC | 0.736 |
-| PR-AUC | 0.199 (baseline 0.066) |
-| Recall (cancelled) | 0.43 |
-| Precision (cancelled) | 0.22 |
-
-The model catches 43% of cancellations, and its flags are ~3× more precise than random.
-Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score ~0.93.
-
-
-## 4. Anomaly detection
-Compared an Isolation Forest with a robust z-score rule (order value vs the city median).
-
-| Method | Flagged | Precision | Recall | F1 |
-|---|---|---|---|---|
-| Robust z-score rule | 120 | 1.00 | 1.00 | 1.00 |
-
-The rule finds all 120 known anomalies perfectly, because the anomalies in this dataset were created by inflating order value.
-Real-world fraud would be more varied and harder to detect.
-
-
-<!-- merged from README_PartB.md -->
-
-## Part B: Delivery Time and Cancellation Risk (details)
-
-
-
-Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the gradient-boosting model.
 
 ## Free-path choices
 
@@ -93,20 +29,62 @@ Part B predicts how long a delivery will take and whether an order will be cance
 
 
 
-### Folders
+## How to run
+```
+pip install pandas scikit-learn joblib matplotlib
+python src/clean_orders.py
+python src/explore.py
+python src/train_delivery_model.py
+python src/train_cancel_model.py
+python src/detect_anomalies.py
+python src/make_charts.py
+python src/partC.py
+```
 
-- `src/`: the Part B scripts
 
-- `models/`: the saved models
-
-
-
-
-### How to run
-
-Run the scripts in `src/` in order, starting with the cleaning script from Part A. Later scripts load models saved by earlier ones.
+## Part A: Data foundation and statistical audit
+### Data cleaning
+- 12,400 rows → 12,000 after removing 400 duplicates
+- Two date formats parsed (0 failures), city names standardised to 5 cities
+- Dropped rows with `items = 0` → **11,975 clean rows**, 0 missing values
 
 
+Full audit: [reports/partA_data_audit.md](reports/partA_data_audit.md)
+
+## Part B: Delivery time and cancellation risk
+### Delivery-time model
+Gradient boosting regressor, time-based split (oldest 80% train / newest 20% test).
+Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
+
+| Metric | Value |
+|---|---|
+| Baseline MAE (predict mean) | 11.17 min |
+| **Model MAE** | **3.61 min** |
+| R² | 0.883 |
+
+The model cuts error by ~68% compared with the baseline.
+
+
+### Cancellation model
+Gradient boosting classifier with `class_weight="balanced"` (only 6.6% of orders are cancelled).
+`refund_issued` and `delivery_time_min` excluded as leakage.
+
+| Metric | Value |
+|---|---|
+| ROC-AUC | 0.736 |
+| PR-AUC | 0.199 (baseline 0.066) |
+| Recall (cancelled) | 0.43 |
+| Precision (cancelled) | 0.22 |
+
+The model catches 43% of cancellations, and its flags are ~3× more precise than random.
+Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score ~0.93.
+
+
+### Model details
+
+
+
+Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the gradient-boosting model.
 
 ### Leakage
 
@@ -114,13 +92,9 @@ Run the scripts in `src/` in order, starting with the cleaning script from Part 
 
 
 
-### Limitations
 
-- The data is synthetic, so real-world results may be different.
-
-- Adding customer history, such as past cancellation rate, could improve the cancellation model.
-
-## 5. Customer intelligence (Part C)
+## Part C: Customer intelligence and anomaly detection
+### Customer segments
 PCA on customer behaviour, plus item-based collaborative filtering that recommends the top 5 restaurants for Users 1, 2 and 3.
 
 - Code: `src/partC.py`
@@ -130,10 +104,18 @@ Users with few ratings (e.g. User 3, 3 ratings) get less varied recommendations,
 
 
 
-## Limitations & next steps
-- Synthetic data: results, especially the anomaly results, are likely to be better than on real data
-- Cancellation model could improve with customer history features (past cancel rate)
-- Tune the decision threshold to match business cost of false alarms vs missed cancellations
+### Anomaly detection
+Compared an Isolation Forest with a robust z-score rule (order value vs the city median).
+
+| Method | Flagged | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Robust z-score rule | 120 | 1.00 | 1.00 | 1.00 |
+
+The rule finds all 120 known anomalies perfectly, because the anomalies in this dataset were created by inflating order value.
+Real-world fraud would be more varied and harder to detect.
+
+
+
 
 ## Part D: Help-Centre Support Assistant
 
@@ -179,6 +161,20 @@ python -m scripts.add_notes
 - The stub judge scores relevance by word overlap, so relevance (2.25) underrates correct answers.
 - Next steps: query expansion or synonyms, choosing among the top 3 documents, a tighter keyword list for the injection guard, and an LLM judge.
 
+### RAG retrieval fix (14 December 2026)
+- Each policy ID now appears only once in the top 3 results.
+- Queries are expanded with policy terms (for example, late becomes delay, credit, promised arrival time), so "refund for a late order" now finds `ZPOL-DL-01`.
+- The off-topic check still uses the original question, so off-topic questions are still refused.
+
+| Question | Top policy |
+|---|---|
+| How do I get a refund for a late order? | ZPOL-DL-01 |
+| My item was missing from the order | ZPOL-RF-01 |
+| I cancelled before the restaurant accepted | ZPOL-RF-02 |
+| The rider is not answering my calls | ZPOL-DL-02 |
+| Can I cancel after food is being prepared? | ZPOL-RF-03 |
+
+
 ## Part E: Serving, MLOps and Responsible AI
 
 ### What it does
@@ -195,8 +191,8 @@ python -m scripts.add_notes
 python mlops/pipeline_gates.py
 python mlops/latency_test.py
 python mlops/responsible_ai_tables.py
-docker build -t zomato-api .
-docker run -p 8000:8000 zomato-api
+docker build -t zomato-order-intelligence .
+docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 ```
 
 ### Key results
@@ -226,27 +222,6 @@ docker run -p 8000:8000 zomato-api
 - All data is synthetic. The privacy controls describe how real data would be handled.
 - No order is ever cancelled or refused automatically.
 
-## Part D and Part E: Support assistant and API (work in progress)
-
-### Free-path choices
-- Embedding model: `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional, run locally)
-- Re-ranker: `cross-encoder/ms-marco-MiniLM-L-6-v2` (run locally)
-- Language model: CHANGE_ME (either "Qwen 2.5 0.5B run locally" or "deterministic stub")
-- Docker: used. The API runs in a container called `zomato-api`.
-
-### RAG retrieval fix (14 December 2026)
-- Each policy ID now appears only once in the top 3 results.
-- Queries are expanded with policy terms (for example, late becomes delay, credit, promised arrival time), so "refund for a late order" now finds `ZPOL-DL-01`.
-- The off-topic check still uses the original question, so off-topic questions are still refused.
-
-| Question | Top policy |
-|---|---|
-| How do I get a refund for a late order? | ZPOL-DL-01 |
-| My item was missing from the order | ZPOL-RF-01 |
-| I cancelled before the restaurant accepted | ZPOL-RF-02 |
-| The rider is not answering my calls | ZPOL-DL-02 |
-| Can I cancel after food is being prepared? | ZPOL-RF-03 |
-
 ### API checks
 Command (run from the repository root):
 ```
@@ -267,10 +242,22 @@ PYTHONPATH=. uvicorn app.main:app --port 8000
 ```
 Then open http://localhost:8000/docs in a browser to try the endpoints.
 
+
 ## Run the dashboard
 ```
 pip install -r requirements.txt
 streamlit run dashboard.py
 ```
 Then open http://localhost:8501
+
+
+## Limitations & next steps
+- Synthetic data: results, especially the anomaly results, are likely to be better than on real data
+- Cancellation model could improve with customer history features (past cancel rate)
+- Tune the decision threshold to match business cost of false alarms vs missed cancellations
+
+
+- The data is synthetic, so real-world results may be different.
+
+- Adding customer history, such as past cancellation rate, could improve the cancellation model.
 
