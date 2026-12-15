@@ -248,3 +248,11 @@ Without Docker:
 PYTHONPATH=. uvicorn app.main:app --port 8000
 ```
 Then open http://localhost:8000/docs in a browser to try the endpoints.
+
+## Run the dashboard
+```
+pip install -r requirements.txt
+streamlit run dashboard.py
+```
+Then open http://localhost:8501
+
