@@ -208,7 +208,7 @@ elif page == "Predict an order":
                     row[list(cancel_model.feature_names_in_)]
                 )[0][1]
                 label = "High risk" if prob >= threshold else "Low risk"
-		r2.metric("Cancellation risk", f"{prob:.1%}", label, delta_color="inverse")
+                r2.metric("Cancellation risk", f"{prob:.1%}", label, delta_color="inverse")
                 
                 r2.caption(f"High risk if gte {threshold:.0%} (from cancel_threshold.json)")
             except Exception as e:
