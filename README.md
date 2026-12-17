@@ -225,7 +225,7 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 | Cancel threshold | 0.120 (`models/cancel_threshold.json`) |
 | Release gates | Results in `reports/gates_result.json` |
 | Latency | Results in `reports/latency_results.json` |
-| Human oversight | 5% of orders go to human review; the medium and high bands catch about 48% of cancellations |
+| Human oversight | 5% of orders go to human review; the medium and high bands catch about 54% of cancellations |
 
 ### Outputs
 
@@ -238,8 +238,8 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 
 ### Known limitations
 
-- One global threshold treats cities unevenly. Mumbai is over-flagged (flag-rate ratio 0.531) and Delhi is under-served (recall 0.259). Flags in those cities go to a human until per-city thresholds can be tested on more data.
-- Each city has only about 27-37 cancellations in the test set, so the fairness numbers are noisy.
+- - One global threshold treats cities unevenly. Mumbai is over-flagged (flag rate 0.190 vs 0.122 in Delhi; flag-rate ratio 0.642) and Bengaluru has the lowest recall (0.455). Flags in those cities go to a human until per-city thresholds can be tested on more data.
+- - Each city has only about 25-41 cancellations in the test set, so the fairness numbers are noisy.
 - All data is synthetic. The privacy controls describe how real data would be handled.
 - No order is ever cancelled or refused automatically.
 
