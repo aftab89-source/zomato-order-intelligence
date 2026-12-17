@@ -72,8 +72,8 @@ Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 | Metric | Value |
 |---|---|
 | Final model | Lasso (run R04) |
-| Baseline RMSE (predict train mean) | 14.21 min |
-| **Model RMSE** | **5.34 min** |
+| Baseline RMSE (predict train mean) | 14.12 min |
+| **Model RMSE** | **5.43 min** |
 | Model MAE | 4.07 min |
 | R² | 0.858 |
 
