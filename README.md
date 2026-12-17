@@ -15,7 +15,8 @@ prompts/         triage, RAG answer and judge prompts
 scripts/         Part D index, retrieval, triage, RAG and evaluation scripts; helpers
 mlops/           drift, monitoring, latency test, pipeline gates, responsible-AI tables
 tests/           API checks
-streamlit_app/   Streamlit demo app
+dashboard.py     Streamlit dashboard (run: streamlit run dashboard.py)
+streamlit_app/   Streamlit Cloud entry point (runs dashboard.py)
 reports/         write-ups for Parts B–E
 docs/            model cards, decisions, verification log, gate and API logs
 Dockerfile       container build
