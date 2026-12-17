@@ -104,7 +104,9 @@ Accuracy (0.86) is not used as the main metric, because always predicting "not c
 
 
 
-Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the Lasso delivery-time model.
+It also tests a neural network as a challenger to the logistic-regression cancellation model.
+The PyTorch MLP (64-32) scored test PR-AUC 0.277 and cost INR 5,744 per 1,000 orders, against 0.337 and INR 5,249 for logistic regression, so the simpler model is kept.
+
 
 ### Leakage
 
