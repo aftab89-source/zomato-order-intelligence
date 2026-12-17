@@ -58,14 +58,14 @@ python src/partC.py
 ### Data cleaning
 - 12,400 rows → 12,000 after removing 400 duplicates
 - Two date formats parsed (0 failures), city names standardised to 5 cities
-- Dropped rows with `items = 0` → **11,975 clean rows**, 0 missing values
+- Dropped rows with `items = 0` → **11,960 clean rows**, 0 missing values
 
 
 Full audit: [reports/partA_data_audit.md](reports/partA_data_audit.md)
 
 ## Part B: Delivery time and cancellation risk
 ### Delivery-time model
-Lasso regression (run R04, alpha ≈ 0.017), chosen from 24 logged runs. Time-based split (oldest 80% train / newest 20% test: 8,953 / 2,238 completed orders).
+Lasso regression (run R04, alpha ≈ 0.017), chosen from 24 logged runs. Random 80/20 split (random_state=42, stratified on cancelled): 9,568 train / 2,392 test.
 
 Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 
