@@ -52,7 +52,8 @@ Full audit: [reports/partA_data_audit.md](reports/partA_data_audit.md)
 
 ## Part B: Delivery time and cancellation risk
 ### Delivery-time model
-Gradient boosting regressor, time-based split (oldest 80% train / newest 20% test).
+Lasso regression (run R04, alpha ≈ 0.017), chosen from 24 logged runs. Time-based split (oldest 80% train / newest 20% test: 8,953 / 2,238 completed orders).
+
 Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 
 | Metric | Value |
@@ -68,18 +69,21 @@ The model cuts RMSE by 62.4% compared with the baseline, beating the 30% target 
 
 
 ### Cancellation model
-Gradient boosting classifier with `class_weight="balanced"` (only 6.6% of orders are cancelled).
-`refund_issued` and `delivery_time_min` excluded as leakage.
+Logistic regression with default settings (`a_logreg_default`), chosen by best mean cross-validated PR-AUC (0.284; near-tie with the class-weighted version). Only 6.6% of orders are cancelled, so the decision threshold is set to 0.12 by minimising cost (INR 120 per missed cancellation, INR 15 per false alarm).
+`refund_issued` and `delivery_time_min` excluded as leakage (with them, test ROC-AUC jumps to 0.997).
 
-| Metric | Value |
+| Metric (test set, threshold 0.12) | Value |
 |---|---|
-| ROC-AUC | 0.736 |
-| PR-AUC | 0.199 (baseline 0.066) |
-| Recall (cancelled) | 0.43 |
-| Precision (cancelled) | 0.22 |
+| ROC-AUC | 0.779 |
+| PR-AUC | 0.231 (no-skill baseline 0.066) |
+| Recall (cancelled) | 0.48 |
+| Precision (cancelled) | 0.21 |
+| Cost | INR 5,825 per 1,000 orders |
 
-The model catches 43% of cancellations, and its flags are ~3× more precise than random.
-Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score ~0.93.
+The model catches 48% of cancellations, and its flags are about 3.3× more precise than random (0.215 vs 0.066).
+Accuracy (0.85) is not used as the main metric, because always predicting "not cancelled" would score about 0.93.
+(source: `reports/partB_cancel_risk.md`)
+
 
 
 ### Model details
