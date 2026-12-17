@@ -33,8 +33,8 @@ models/          saved models (.joblib)
 pip install pandas scikit-learn joblib matplotlib
 python src/clean_orders.py
 python src/explore.py
-python src/train_delivery_model.py
-python src/train_cancel_model.py
+python src/train_eta.py
+python src/train_cancel.py
 python src/detect_anomalies.py
 python src/make_charts.py
 python src/partC.py
@@ -90,7 +90,8 @@ Accuracy (0.85) is not used as the main metric, because always predicting "not c
 
 
 
-Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the gradient-boosting model.
+
+Part B predicts how long a delivery will take and whether an order will be cancelled, using the cleaned orders from Part A. It also tests a neural network as a challenger to the Lasso delivery-time model.
 
 ### Leakage
 
