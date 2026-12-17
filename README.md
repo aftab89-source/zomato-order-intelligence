@@ -30,7 +30,7 @@ models/          saved models (.joblib)
 
 ## How to run
 ```
-pip install pandas scikit-learn joblib matplotlib
+pip install -r requirements.txt
 python src/clean_orders.py
 python src/explore.py
 python src/train_eta.py
