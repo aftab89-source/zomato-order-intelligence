@@ -1,5 +1,4 @@
 ﻿# Zomato Orders – Capstone Project
-**Live dashboard:** https://zomato-order-intelligence-njakyp8gseizc5w4cfricm.streamlit.app
 
 
 Cleaning, delivery-time prediction, cancellation prediction and anomaly detection on ~12,000 food-delivery orders.

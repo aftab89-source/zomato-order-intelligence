@@ -240,3 +240,5 @@ docs/columns.txt
 *.pdf
 *.ipynb
 reports/figures/
+
+chroma_db/
