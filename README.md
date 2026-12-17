@@ -57,11 +57,14 @@ Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 
 | Metric | Value |
 |---|---|
-| Baseline MAE (predict mean) | 11.17 min |
-| **Model MAE** | **3.61 min** |
-| R² | 0.883 |
+| Final model | Lasso (run R04) |
+| Baseline RMSE (predict train mean) | 14.21 min |
+| **Model RMSE** | **5.34 min** |
+| Model MAE | 4.07 min |
+| R² | 0.858 |
 
-The model cuts error by ~68% compared with the baseline.
+The model cuts RMSE by 62.4% compared with the baseline, beating the 30% target (source: `reports/partB_eta_model.md`, Tasks 1 and 6).
+
 
 
 ### Cancellation model
