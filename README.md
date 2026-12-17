@@ -82,19 +82,19 @@ The model cuts RMSE by 62.4% compared with the baseline, beating the 30% target 
 
 
 ### Cancellation model
-Logistic regression with default settings (`a_logreg_default`), chosen by best mean cross-validated PR-AUC (0.284; near-tie with the class-weighted version). Only 6.6% of orders are cancelled, so the decision threshold is set to 0.12 by minimising cost (INR 120 per missed cancellation, INR 15 per false alarm).
+Logistic regression with default settings (`a_logreg_default`), chosen by best mean cross-validated PR-AUC (0.262; near-tie with the class-weighted version). Only 6.6% of orders are cancelled, so the decision threshold is set to 0.12 by minimising cost (INR 120 per missed cancellation, INR 15 per false alarm).
 `refund_issued` and `delivery_time_min` excluded as leakage (with them, test ROC-AUC jumps to 0.997).
 
 | Metric (test set, threshold 0.12) | Value |
 |---|---|
 | ROC-AUC | 0.779 |
-| PR-AUC | 0.231 (no-skill baseline 0.066) |
-| Recall (cancelled) | 0.48 |
-| Precision (cancelled) | 0.21 |
-| Cost | INR 5,825 per 1,000 orders |
+| PR-AUC | 0.337 (no-skill baseline 0.066) |
+| Recall (cancelled) | 0.54 |
+| Precision (cancelled) | 0.25 |
+| Cost | INR 5,249 per 1,000 orders |
 
-The model catches 48% of cancellations, and its flags are about 3.3× more precise than random (0.215 vs 0.066).
-Accuracy (0.85) is not used as the main metric, because always predicting "not cancelled" would score about 0.93.
+The model catches 54% of cancellations, and its flags are about 3.7× more precise than random (0.246 vs 0.066).
+Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score about 0.93.
 (source: `reports/partB_cancel_risk.md`)
 
 
@@ -221,7 +221,7 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 | Check | Result |
 |---|---|
 | ETA model RMSE | 5.383 min vs a baseline of 14.499 min (63% lower; the gate requires at least 30%) |
-| Cancel model PR-AUC | 0.231 vs a positive rate of 0.065 (3.5 times random; the gate requires at least 2 times) |
+| Cancel model PR-AUC | 0.337 vs a positive rate of 0.066 (5.1 times random; the gate requires at least 2 times) |
 | Cancel threshold | 0.120 (`models/cancel_threshold.json`) |
 | Release gates | Results in `reports/gates_result.json` |
 | Latency | Results in `reports/latency_results.json` |
