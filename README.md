@@ -74,10 +74,10 @@ Leaky columns (`cancelled`, `refund_issued`) and IDs excluded.
 | Final model | Lasso (run R04) |
 | Baseline RMSE (predict train mean) | 14.12 min |
 | **Model RMSE** | **5.43 min** |
-| Model MAE | 4.07 min |
-| R² | 0.858 |
+| Model MAE | 4.10 min |
+| R² | 0.852 |
 
-The model cuts RMSE by 62.4% compared with the baseline, beating the 30% target (source: `reports/partB_eta_model.md`, Tasks 1 and 6).
+The model cuts RMSE by 61.5% compared with the baseline, beating the 30% target (source: `reports/partB_eta_model.md`, Tasks 1 and 6).
 
 
 
@@ -222,7 +222,7 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 
 | Check | Result |
 |---|---|
-| ETA model RMSE | 5.383 min vs a baseline of 14.499 min (63% lower; the gate requires at least 30%) |
+| ETA model RMSE | 5.434 min vs a baseline of 14.123 min (62% lower; the gate requires at least 30%) |
 | Cancel model PR-AUC | 0.337 vs a positive rate of 0.066 (5.1 times random; the gate requires at least 2 times) |
 | Cancel threshold | 0.120 (`models/cancel_threshold.json`) |
 | Release gates | Results in `reports/gates_result.json` |

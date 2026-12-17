@@ -45,10 +45,11 @@ def data_quality_gate(df, pipe, min_minority):
 
 def model_gate(train, test, eta, cancel):
     reasons = []
-    done = test[test["delivery_time_min"].notna()]
+    done = test[test["delivery_time_min"].notna() & (test["cancelled"] == 0)]
     y = done["delivery_time_min"]
     rmse = mean_squared_error(y, eta.predict(done)) ** 0.5
-    base = mean_squared_error(y, np.full(len(y), train["delivery_time_min"].mean())) ** 0.5
+    tr = train[train["delivery_time_min"].notna() & (train["cancelled"] == 0)]
+    base = mean_squared_error(y, np.full(len(y), tr["delivery_time_min"].mean())) ** 0.5
     if rmse > 0.7 * base:
         reasons.append(f"ETA RMSE {rmse:.3f} not 30% below baseline {base:.3f}")
     p = cancel.predict_proba(test)[:, 1]

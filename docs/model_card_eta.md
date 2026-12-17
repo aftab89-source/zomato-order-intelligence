@@ -5,7 +5,7 @@ Shows customers an estimated delivery time in minutes when they place an order. 
 
 ## Training data
 - Source: data/train.csv, produced by data/generate_data.py and cleaned in Part A.
-- Training rows: 9,580. Test rows: 2,395. The test set was used only for the final report, never for choices.
+- Training rows: 9,568. Test rows: 2,392. The test set was used only for the final report, never for choices.
 - Target: delivery_time_min (cancelled orders have no delivery time and are excluded).
 - Features: build_features in src/features.py (restaurant join, hour, peak-hour flag 19 to 21, sine/cosine hour, frequency-encoded restaurant, plus raw order inputs).
 - Model chosen by lowest cross-validated RMSE; details in experiments/experiment_log.csv (FINAL row).
@@ -14,8 +14,8 @@ Shows customers an estimated delivery time in minutes when they place an order. 
 - Baseline RMSE (predict training mean): 14.213 minutes
 - Final model RMSE: 5.344 minutes
 - Final model MAE: 4.070 minutes
-- Final model R-squared: 0.858
-- Reduction versus baseline: 62.4 percent (target: at least 30 percent)
+- Final model R-squared: 0.852
+- Reduction versus baseline: 61.5 percent (target: at least 30 percent)
 - Per-city and per-distance-band RMSE: see reports/partB_eta_model.md, Task 7.
 
 ## Limitations

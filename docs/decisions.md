@@ -8,11 +8,11 @@
 ## D2: Remove leaky columns from the cancellation model
 - Context: refund_issued and delivery_time_min are known only after the outcome. With them, test ROC-AUC was 0.9969.
 - Decision: Both are excluded, together with the identifiers order_id and customer_id.
-- Consequence: Performance is lower (PR-AUC 0.2309) but achievable at order time.
+- Consequence: Performance is lower (PR-AUC 0.337) but achievable at order time.
 
 ## D3: Pick the cancellation model by mean CV PR-AUC
 - Context: Only 6.5 percent of orders are cancelled, so accuracy and ROC-AUC are misleading.
-- Decision: Default logistic regression was chosen (CV PR-AUC 0.2840) over class-weighted logistic regression (0.2780). The near-tie is reported openly.
+-  Decision: Default logistic regression was chosen (CV PR-AUC 0.2616) over class-weighted random forest (0.2550). The gap (0.0066) is smaller than one fold standard deviation (0.0350), and this near-tie is reported openly.
 - Consequence: The model is simple and explainable. Because the ranking is close, alternatives can be revisited later.
 
 ## D4: Use a cost-based threshold of 0.12

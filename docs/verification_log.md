@@ -170,3 +170,38 @@ RELEASE BLOCKED
 - Why a 5 percent minimum minority share: below about 5 percent cancellations, a model can look accurate by almost never predicting a cancellation, and with so few positive cases the PR-AUC and the decision threshold become unstable from one retrain to the next. Our training data has a 6.5 percent share, so it passes, but it is close enough to the limit that a drop in cancellations would block the release instead of silently shipping a weaker model.
 
 Note: the release gate recomputes its own mean baseline (14.499); the official Part B baseline is 14.213 (reports/partB_eta_model.md). The target is met under both.
+## Rerun after the new train/test split (2026-12-17)
+
+The models were retrained on the new split (train 9,568 rows, test 2,392 rows), so the release gates and the drift check were run again. The entries above are kept unchanged as history.
+
+Change to the gate: `model_gate` in mlops/pipeline_gates.py now scores the ETA model on the same orders as Part B, meaning orders that have a delivery time and `cancelled == 0`. The baseline is the mean delivery time of the same kind of training orders. Before this change, the gate also scored cancelled orders, which is why it reported its own baseline (14.499 against 14.213 in the note above). The gate and reports/partB_eta_model.md now report the same numbers.
+
+### Release gates
+- Passing run: python mlops/pipeline_gates.py (exit code 0)
+
+```
+train file: data/train.csv
+[PASS] data_quality: features=31/31, minority share=6.543%
+[PASS] model: ETA RMSE=5.434 vs baseline 14.123 (limit 9.886); PR-AUC=0.337 vs 2 x positive rate 0.131
+[PASS] output: labels=[0, 1], min ETA=22.15
+RELEASE ALLOWED
+```
+
+- Deliberately failing run: data/train_constant.csv was rebuilt from the new data/train.csv with every distance_km value set to 5.0 (exit code 1)
+
+```
+train file: data/train_constant.csv
+[FAIL] data_quality: features=31/31, minority share=6.543%
+       reason: constant feature(s): ['distance_km']
+[PASS] model: ETA RMSE=5.434 vs baseline 14.123 (limit 9.886); PR-AUC=0.337 vs 2 x positive rate 0.131
+[PASS] output: labels=[0, 1], min ETA=22.15
+RELEASE BLOCKED
+```
+
+- The feature count went from 30 to 31 because the pipeline builds one more encoded column from the new training data.
+
+### Drift check
+- Script: python mlops/drift.py (tables saved to reports/drift_tables.md)
+- Train vs test: every feature has a PSI below 0.004 and a KS p-value above 0.8, so there is no drift.
+- Train vs shifted test (heavy_rain 184 -> 598 rows, plus shifted distances): distance_km PSI 4.8945 (KS 0.618) and weather PSI 0.2326 are both flagged as significant drift. All other features show no drift, so the check detects exactly the shifts that were added on purpose.
+- The retraining rule is unchanged.

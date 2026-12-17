@@ -10,26 +10,26 @@ Cancel-risk model on `data/test.csv`, with the production threshold of 0.120. Ge
 
 | City | Orders | Actual cancel rate | Flag rate | Precision | Recall |
 |---|---|---|---|---|---|
-| Bengaluru | 486 | 0.064 | 0.138 | 0.194 | 0.419 |
-| Delhi | 446 | 0.061 | 0.103 | 0.152 | 0.259 |
-| Hyderabad | 438 | 0.078 | 0.130 | 0.281 | 0.471 |
-| Mumbai | 556 | 0.052 | 0.194 | 0.185 | 0.690 |
-| Pune | 469 | 0.077 | 0.151 | 0.268 | 0.528 |
+| Bengaluru | 518 | 0.064 | 0.141 | 0.205 | 0.455 |
+| Delhi | 450 | 0.056 | 0.122 | 0.218 | 0.480 |
+| Hyderabad | 426 | 0.068 | 0.136 | 0.328 | 0.655 |
+| Mumbai | 525 | 0.055 | 0.190 | 0.180 | 0.621 |
+| Pune | 473 | 0.087 | 0.127 | 0.350 | 0.512 |
 
 | Fairness measure | Value | Rule of thumb | Result |
 |---|---|---|---|
-| Flag-rate ratio (min / max city) | 0.531 | 0.8 or more | Fail |
-| Recall gap (max - min city) | 0.430 | 0.10 or less | Fail |
-| Precision gap (max - min city) | 0.129 | 0.10 or less | Fail (narrowly) |
+| Flag-rate ratio (min / max city) | 0.642 | 0.8 or more | Fail |
+| Recall gap (max - min city) | 0.201 | 0.10 or less | Fail |
+| Precision gap (max - min city) | 0.170 | 0.10 or less | Fail |
 
 **Interpretation**
 
-- **Mumbai is over-flagged.** It has the lowest actual cancel rate (5.2%) but the highest flag rate (19.4%), so Mumbai customers receive the most unnecessary interventions.
-- **Delhi is under-served.** Recall is 0.259, so the model catches about 1 in 4 Delhi cancellations, compared with about 2 in 3 in Mumbai.
-- **Precision is fairly even.** When the model flags an order, it is right about equally often in every city.
-- **The samples are small.** Each city has only about 27-37 actual cancellations in the test set, so one cancellation moves recall by about 3 points. Part of the recall gap is sampling noise.
+- **Mumbai is over-flagged.** It has the lowest actual cancel rate (5.5%) but the highest flag rate (19.0%), so Mumbai customers receive the most unnecessary interventions.
+- **Bengaluru has the lowest recall.** Recall is 0.455, so the model catches fewer than half of Bengaluru cancellations, compared with about 2 in 3 in Hyderabad (0.655).
+- **Precision is uneven.** When the model flags an order, it is right about 35% of the time in Pune and Hyderabad but only about 18-22% in Mumbai, Delhi and Bengaluru (gap 0.170, above the 0.10 rule of thumb).
+- **The samples are small.** Each city has only about 25-41 actual cancellations in the test set, so one cancellation moves recall by about 3 points. Part of the recall gap is sampling noise.
 - **Likely cause:** one global threshold applied to cities whose score distributions differ.
-- **Action:** evaluate per-city thresholds or city interaction features on a larger sample. Until then, flags in Mumbai and Delhi go to a human rather than triggering automatic actions. This fairness check is re-run at every retrain.
+- **Action:** evaluate per-city thresholds or city interaction features on a larger sample. Until then, flags in Mumbai and Bengaluru go to a human rather than triggering automatic actions. This fairness check is re-run at every retrain.
 
 ---
 
@@ -201,7 +201,7 @@ Source JSON files from the brief: help_center.json and golden_set.json. oos_ques
 | Inputs | Order-time features only: city, items, order_value_inr, distance_km, rider_load, weather, payment_mode, promo_used, plus derived features (30 after encoding) |
 | Excluded | IDs, refund_issued, cancelled and any post-order fields |
 | Training data | data/train.csv; evaluated on data/test.csv (delivered orders only) |
-| Performance | RMSE 5.383 min vs a baseline of 14.499 min (63% lower); release gate requires at least 30% lower |
+| Performance | RMSE 5.434 min vs a baseline of 14.123 min (62% lower); release gate requires at least 30% lower |
 | Intended use | Customer-facing ETA and rider planning |
 | Not intended for | Rider performance evaluation or pay decisions |
 | Limitations | Synthetic data; extreme weather and peak loads are rare in training |
@@ -214,7 +214,7 @@ Source JSON files from the brief: help_center.json and golden_set.json. oos_ques
 | Purpose | Estimate the probability that an order will be cancelled so it can be acted on early |
 | Inputs | Same order-time features as the ETA model |
 | Training data | data/train.csv; positive rate 6.5% |
-| Performance | PR-AUC 0.231 vs a positive rate of 0.065 (3.5 times random); release gate requires at least 2 times |
+| Performance | PR-AUC 0.337 vs a positive rate of 0.066 (5.1 times random); release gate requires at least 2 times |
 | Threshold | 0.120 (models/cancel_threshold.json) |
 | Intended use | Triggering a check-in message or a human review (section 5) |
 | Not intended for | Automatically cancelling orders, refusing service, or scoring individual customers |
@@ -244,24 +244,24 @@ Source JSON files from the brief: help_center.json and golden_set.json. oos_ques
 
 ## 5. Human oversight
 
-Per 1,000 orders from the test set. Medium starts at the threshold (0.120) and high starts at the 95th percentile of scores (0.242).
+Per 1,000 orders from the test set. Medium starts at the threshold (0.120) and high starts at the 95th percentile of scores (0.237).
 
 | Band | Action | Orders per 1,000 | Actual cancel rate | Cost implication |
 |---|---|---|---|---|
-| Low | No action; order proceeds normally | 854 | 4.0% | No cost; about 34 cancellations are missed |
-| Medium | Automatic check-in message to the customer; rider assignment unchanged | 96 | 17.0% | Almost no cost per message; about 80 customers get a message they didn't need |
-| High | Human agent reviews before rider dispatch | 50 | 30.0% | About 100 agent-minutes at an assumed 2 minutes per review; about 35 orders get a small delay for nothing |
-
-The medium and high bands together catch about 31 of the roughly 65 cancellations (48%), while only 5% of orders need a human. No order is ever cancelled or refused automatically.
+| Low | No action; order proceeds normally | 855 | 3.5% | No cost; about 30 cancellations are missed |
+| Medium | Automatic check-in message to the customer; rider assignment unchanged | 94 | 17.3% | Almost no cost per message; about 78 customers get a message they didn't need |
+| High | Human agent reviews before rider dispatch | 50 | 38.3% | About 100 agent-minutes at an assumed 2 minutes per review; about 31 orders get a small delay for nothing |
+The medium and high bands together catch about 35 of the roughly 66 cancellations per 1,000 orders (54%), while only 5% of orders need a human. No order is ever cancelled or refused automatically.
 
 **Where the thresholds come from**
 
 | Threshold | Source | Reason |
 |---|---|---|
-| 0.120 (low to medium) | Part B Task 14 cost sweep | Lowest out-of-fold cost: 5,510 INR per 1,000 orders, with cost = (120 x FN + 15 x FP) / n x 1000 |
-| 0.242 (medium to high) | 95th percentile of scores | Capacity limit: only about 50 orders per 1,000 (5%) need a human support call |
+| 0.120 (low to medium) | Part B Task 14 cost sweep | Lowest out-of-fold cost: 5,700 INR per 1,000 orders, with cost = (120 x FN + 15 x FP) / n x 1000 |
+| 0.237 (medium to high) | 95th percentile of scores | Capacity limit: only about 50 orders per 1,000 (5%) need a human support call |
 
-Sweep points around the choice: 0.05 = 6,673; **0.12 = 5,510**; 0.15 = 5,688; 0.25 = 6,243; 0.50 = 7,376 INR per 1,000 orders. Cost rises above 0.12, so the cost sweep alone does not justify a second cut-off. The high band is therefore an operational capacity rule built on top of the cost-optimal threshold, not a cost-driven threshold. On the test set, the 0.12 threshold gave recall 0.48 and precision 0.21 (cost 5,825 INR per 1,000) against recall 0.06 at the default 0.5 (cost 7,415).
+Sweep points around the choice: 0.05 = 6,853; **0.12 = 5,700**; 0.15 = 5,832; 0.25 = 6,517; 0.50 = 7,517 INR per 1,000 orders. Cost rises above 0.12, so the cost sweep alone does not justify a second cut-off. The high band is therefore an operational capacity rule built on top of the cost-optimal threshold, not a cost-driven threshold. On the test set, the 0.12 threshold gave recall 0.54 and precision 0.25 (cost 5,249 INR per 1,000) against recall 0.08 at the default 0.5 (cost 7,268).
+
 
 ---
 
