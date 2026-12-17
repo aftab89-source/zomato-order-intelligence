@@ -128,9 +128,10 @@ Compared an Isolation Forest with a robust z-score rule (order value vs the city
 
 | Method | Flagged | Precision | Recall | F1 |
 |---|---|---|---|---|
+| Isolation Forest (300 trees, contamination = true anomaly rate) | 120 | 0.99 | 0.99 | 0.99 |
 | Robust z-score rule | 120 | 1.00 | 1.00 | 1.00 |
 
-The rule finds all 120 known anomalies perfectly, because the anomalies in this dataset were created by inflating order value.
+Both methods do very well. The rule catches all 120 known anomalies, and the Isolation Forest catches 119 with 1 false alarm. That is because the anomalies in this dataset were created by inflating order value, so a single feature is enough to separate them.
 Real-world fraud would be more varied and harder to detect.
 
 
