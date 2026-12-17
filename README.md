@@ -277,8 +277,3 @@ Then open http://localhost:8501
 - Cancellation model could improve with customer history features (past cancel rate)
 - Tune the decision threshold to match business cost of false alarms vs missed cancellations
 
-
-- The data is synthetic, so real-world results may be different.
-
-- Adding customer history, such as past cancellation rate, could improve the cancellation model.
-
