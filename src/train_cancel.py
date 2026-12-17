@@ -90,6 +90,13 @@ leak = Pipeline([("feat", FunctionTransformer(add_leak, kw_args={"freq_counts": 
                  ("pre", make_pre(True)), ("model", LogisticRegression(max_iter=2000))]).fit(train, y)
 leak_auc = roc_auc_score(y_test, leak.predict_proba(test)[:, 1])
 md(f"Logistic regression WITH refund_issued and delivery_time_min: test ROC-AUC = **{leak_auc:.4f}** (reporting figure; leaky).")
+# Clean model: same features and preprocessing as the leaky model, without the two leaky columns
+clean = Pipeline([("feat", FunctionTransformer(build_features, kw_args={"freq_counts": freq_counts})),
+                  ("pre", make_pre(True)),
+                  ("model", LogisticRegression(max_iter=2000))]).fit(train, y)
+clean_auc = roc_auc_score(y_test, clean.predict_proba(test)[:, 1])
+md(f"Without refund_issued and delivery_time_min, test ROC-AUC = **{clean_auc:.4f}** (vs {leak_auc:.4f} with them).")
+
 md("\nWhy they are unavailable at order time: a refund is issued only after an order is cancelled or goes wrong, and "
    "delivery_time_min exists only once delivery has happened (it is missing for cancelled orders). Both encode the outcome, so they are removed.")
 md("\nLeakage register (excluded columns):\n")

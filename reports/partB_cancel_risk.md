@@ -14,6 +14,7 @@ Accuracy and ROC-AUC are poor headline metrics here: a model that never flags an
 
 ## Task 10 - Leakage audit
 Logistic regression WITH refund_issued and delivery_time_min: test ROC-AUC = **0.9969** (reporting figure; leaky).
+Without refund_issued and delivery_time_min, test ROC-AUC = **0.7787** (vs 0.9969 with them).
 
 Why they are unavailable at order time: a refund is issued only after an order is cancelled or goes wrong, and delivery_time_min exists only once delivery has happened (it is missing for cancelled orders). Both encode the outcome, so they are removed.
 
