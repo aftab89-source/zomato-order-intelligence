@@ -17,4 +17,3 @@ requests==2.34.2
 langchain-text-splitters==1.2.0
 
 matplotlib==3.11.2
-streamlit==1.68.0

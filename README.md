@@ -15,8 +15,6 @@ prompts/         triage, RAG answer and judge prompts
 scripts/         Part D index, retrieval, triage, RAG and evaluation scripts; helpers
 mlops/           drift, monitoring, latency test, pipeline gates, responsible-AI tables
 tests/           API checks
-dashboard.py     Streamlit dashboard (run: streamlit run dashboard.py)
-streamlit_app/   Streamlit Cloud entry point (runs dashboard.py)
 reports/         write-ups for Parts B–E
 docs/            model cards, decisions, verification log, gate and API logs
 Dockerfile       container build
@@ -265,13 +263,6 @@ PYTHONPATH=. uvicorn app.main:app --port 8000
 ```
 Then open http://localhost:8000/docs in a browser to try the endpoints.
 
-
-## Run the dashboard
-```
-pip install -r requirements.txt
-streamlit run dashboard.py
-```
-Then open http://localhost:8501
 
 
 ## Limitations & next steps
