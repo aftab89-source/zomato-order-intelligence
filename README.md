@@ -42,10 +42,11 @@ requirements.txt pinned dependencies
 ## How to run
 ```
 pip install -r requirements.txt
-python src/clean_orders.py
+python -m scripts.partA_clean_and_audit
 python src/explore.py
 python src/train_eta.py
 python src/train_cancel.py
+python src/train_neural.py
 python src/detect_anomalies.py
 python src/make_charts.py
 python src/partC.py
@@ -169,6 +170,12 @@ All six reports are combined in **`reports/partD_support_assistant.md`**, which 
 ### Rebuilding the combined report
 
 ```
+python -m scripts.partD_build_index
+python -m scripts.partD_retrieval_eval
+python -m scripts.partD_triage_eval
+python -m scripts.partD_rag_threshold
+python -m scripts.partD_guardrails
+python -m scripts.partD_evaluate
 python -m scripts.build_partD_report
 python -m scripts.add_notes
 ```
@@ -209,6 +216,7 @@ python -m scripts.add_notes
 ### How to run
 
 ```
+python mlops/drift.py
 python mlops/pipeline_gates.py
 python mlops/latency_test.py
 python mlops/responsible_ai_tables.py
@@ -247,6 +255,8 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 Command (run from the repository root):
 ```
 PYTHONPATH=. python tests/api_checks.py
+# Windows PowerShell:
+$env:PYTHONPATH="."; python tests/api_checks.py
 ```
 Result: `All API checks passed`, exit code 0. The API and offline predictions match within 1e-9, invalid input returns 422, and the prompt injection is refused.
 The full output is saved in `docs/api_checks_after_rag_fix.txt`.
@@ -260,6 +270,8 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 Without Docker:
 ```
 PYTHONPATH=. uvicorn app.main:app --port 8000
+# Windows PowerShell:
+$env:PYTHONPATH="."; uvicorn app.main:app --port 8000
 ```
 Then open http://localhost:8000/docs in a browser to try the endpoints.
 
