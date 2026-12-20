@@ -5,6 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+from cleaning import flag_outliers
 
 OUT = "reports/figures"
 os.makedirs(OUT, exist_ok=True)
@@ -35,7 +36,9 @@ plt.tight_layout(); plt.savefig(f"{OUT}/cancel_by_weather.png", dpi=120); plt.cl
 num_cols = ["items", "order_value_inr", "distance_km", "prep_time_min",
             "rider_load", "hour", "dayofweek", "is_weekend"]
 d = d.sort_values("order_ts")
-test = d.iloc[int(len(d) * 0.8):]
+cut = int(len(d) * 0.8)
+train, test = d.iloc[:cut], d.iloc[cut:]
+train, test, _ = flag_outliers(train, test)
 model = joblib.load("models/eta_pipeline.joblib")
 pred = model.predict(test)
 plt.figure(figsize=(5, 5))
@@ -58,3 +61,5 @@ plt.title("Anomalous orders"); plt.xlabel("items"); plt.ylabel("order value (INR
 plt.tight_layout(); plt.savefig(f"{OUT}/anomalies.png", dpi=120); plt.close()
 
 print("saved 4 charts to", OUT)
+
+
