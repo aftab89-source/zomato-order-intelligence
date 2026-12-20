@@ -1,4 +1,4 @@
-﻿"""Make report charts. Run: python src/make_charts.py"""
+"""Make report charts. Run: python src/make_charts.py"""
 import os
 import joblib
 import matplotlib
@@ -36,8 +36,8 @@ num_cols = ["items", "order_value_inr", "distance_km", "prep_time_min",
             "rider_load", "hour", "dayofweek", "is_weekend"]
 d = d.sort_values("order_ts")
 test = d.iloc[int(len(d) * 0.8):]
-model = joblib.load("models/delivery_model.joblib")
-pred = model.predict(test[num_cols + cat_cols])
+model = joblib.load("models/eta_pipeline.joblib")
+pred = model.predict(test)
 plt.figure(figsize=(5, 5))
 plt.scatter(test["delivery_time_min"], pred, s=5, alpha=0.4)
 lo, hi = test["delivery_time_min"].min(), test["delivery_time_min"].max()
