@@ -205,3 +205,9 @@ RELEASE BLOCKED
 - Train vs test: every feature has a PSI below 0.004 and a KS p-value above 0.8, so there is no drift.
 - Train vs shifted test (heavy_rain 184 -> 598 rows, plus shifted distances): distance_km PSI 4.8945 (KS 0.618) and weather PSI 0.2326 are both flagged as significant drift. All other features show no drift, so the check detects exactly the shifts that were added on purpose.
 - The retraining rule is unchanged.
+
+## Task 4b: Latency re-test after retrain (2026-12-20)
+- Script: mlops/latency_test.py (200 requests per endpoint, 10 warm-up calls not counted), against Docker container zomato-api rebuilt 2026-12-20 10:10 UTC with the retrained models from commit e00530e
+- /predict/eta: 200/200 OK, p50 22.85 ms, p95 27.98 ms, p99 47.86 ms, max 107.15 ms
+- /predict/cancel-risk: 200/200 OK, p50 24.21 ms, p95 31.99 ms, p99 48.96 ms, max 78.27 ms
+- Note: p50 fell from about 59 ms to about 23 ms compared with the previous Docker run. The fresh Docker Desktop restart probably explains part of that. The ETA max of 107 ms is a single outlier, since p99 is 47.86 ms.
