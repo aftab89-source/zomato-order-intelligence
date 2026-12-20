@@ -1,7 +1,7 @@
 {
-  "threshold": 0.12,
+  "threshold": 0.1,
   "model": "a_logreg_default",
   "cost_fn_inr": 120,
   "cost_fp_inr": 15,
-  "oof_cost_per_1000": 5700.250836120401
+  "oof_cost_per_1000": 5640.677257525083
 }

@@ -7,7 +7,7 @@ data_version (SHA-256 of data/train.csv): `6562cc15e32b27fb224cf0a0f5969257d14c6
 Baseline (train mean) test RMSE: **14.123 min**; target (−30%): **9.886 min**
 
 ## Task 2 - Design-matrix rank
-rank = 32, columns incl. intercept = 32
+rank = 31, columns incl. intercept = 31
 
 ## Task 3 - Linear regression
 Dropped (baseline) categories: {'city': 'Bengaluru', 'weather': 'clear', 'payment_mode': 'card', 'cuisine': 'Biryani', 'distance_band': 'long'}
@@ -15,28 +15,28 @@ Dropped (baseline) categories: {'city': 'Bengaluru', 'weather': 'clear', 'paymen
 Top 3 coefficients (numeric ones are per 1 SD, because features are scaled):
 |                         |   minutes |
 |:------------------------|----------:|
-| cat__weather_heavy_rain |    13.916 |
+| cat__weather_heavy_rain |    13.917 |
 | num__distance_km        |    10.593 |
-| cat__weather_rain       |     5.864 |
+| cat__weather_rain       |     5.866 |
 
 kNN 5-fold CV RMSE per k:
 |   k |   cv_rmse_mean |
 |----:|---------------:|
-|   3 |          8.13  |
-|   5 |          7.688 |
-|   7 |          7.53  |
-|   9 |          7.46  |
-|  11 |          7.429 |
-|  13 |          7.406 |
-|  15 |          7.408 |
-|  17 |          7.421 |
-|  19 |          7.433 |
-|  21 |          7.44  |
-|  23 |          7.46  |
-|  25 |          7.476 |
-|  27 |          7.497 |
-|  29 |          7.516 |
-|  31 |          7.533 |
+|   3 |          8.116 |
+|   5 |          7.676 |
+|   7 |          7.519 |
+|   9 |          7.448 |
+|  11 |          7.415 |
+|  13 |          7.395 |
+|  15 |          7.397 |
+|  17 |          7.41  |
+|  19 |          7.421 |
+|  21 |          7.431 |
+|  23 |          7.452 |
+|  25 |          7.469 |
+|  27 |          7.491 |
+|  29 |          7.511 |
+|  31 |          7.527 |
 Chosen k = 13
 
 ## Task 4 - Regularisation
@@ -44,30 +44,30 @@ Chosen k = 13
 ridge grid:
 |   param_model__alpha |   cv_rmse |
 |---------------------:|----------:|
-|               0.001  |    5.3954 |
-|               0.0032 |    5.3954 |
-|               0.01   |    5.3954 |
-|               0.0316 |    5.3954 |
-|               0.1    |    5.3954 |
-|               0.3162 |    5.3953 |
-|               1      |    5.3953 |
-|               3.1623 |    5.3953 |
-|              10      |    5.3962 |
-|              31.6228 |    5.4054 |
-|             100      |    5.4617 |
-|             316.228  |    5.6423 |
+|               0.001  |    5.395  |
+|               0.0032 |    5.395  |
+|               0.01   |    5.395  |
+|               0.0316 |    5.395  |
+|               0.1    |    5.395  |
+|               0.3162 |    5.395  |
+|               1      |    5.3949 |
+|               3.1623 |    5.395  |
+|              10      |    5.3959 |
+|              31.6228 |    5.405  |
+|             100      |    5.4614 |
+|             316.228  |    5.6421 |
 |            1000      |    5.9954 |
 best: {'model__alpha': np.float64(1.0)}
 
 lasso grid:
 |   param_model__alpha |   cv_rmse |
 |---------------------:|----------:|
-|               0.0001 |    5.3953 |
-|               0.0003 |    5.3952 |
-|               0.0008 |    5.3949 |
-|               0.0022 |    5.3942 |
-|               0.006  |    5.3932 |
-|               0.0167 |    5.3926 |
+|               0.0001 |    5.3949 |
+|               0.0003 |    5.3948 |
+|               0.0008 |    5.3945 |
+|               0.0022 |    5.3938 |
+|               0.006  |    5.393  |
+|               0.0167 |    5.3925 |
 |               0.0464 |    5.3985 |
 |               0.1292 |    5.4694 |
 |               0.3594 |    5.8055 |
@@ -77,28 +77,28 @@ best: {'model__alpha': np.float64(0.016681005372000592)}
 elasticnet grid:
 |   param_model__alpha |   param_model__l1_ratio |   cv_rmse |
 |---------------------:|------------------------:|----------:|
-|               0.0001 |                     0.2 |    5.3953 |
-|               0.0001 |                     0.5 |    5.3953 |
-|               0.0001 |                     0.8 |    5.3953 |
-|               0.0003 |                     0.2 |    5.3953 |
-|               0.0003 |                     0.5 |    5.3952 |
-|               0.0003 |                     0.8 |    5.3952 |
-|               0.0008 |                     0.2 |    5.3953 |
-|               0.0008 |                     0.5 |    5.3951 |
-|               0.0008 |                     0.8 |    5.3949 |
-|               0.0022 |                     0.2 |    5.3966 |
-|               0.0022 |                     0.5 |    5.3953 |
-|               0.0022 |                     0.8 |    5.3944 |
-|               0.006  |                     0.2 |    5.4069 |
-|               0.006  |                     0.5 |    5.3996 |
-|               0.006  |                     0.8 |    5.3949 |
-|               0.0167 |                     0.2 |    5.4586 |
-|               0.0167 |                     0.5 |    5.4279 |
-|               0.0167 |                     0.8 |    5.4025 |
-|               0.0464 |                     0.2 |    5.6113 |
-|               0.0464 |                     0.5 |    5.539  |
+|               0.0001 |                     0.2 |    5.3949 |
+|               0.0001 |                     0.5 |    5.3949 |
+|               0.0001 |                     0.8 |    5.3949 |
+|               0.0003 |                     0.2 |    5.3949 |
+|               0.0003 |                     0.5 |    5.3948 |
+|               0.0003 |                     0.8 |    5.3948 |
+|               0.0008 |                     0.2 |    5.3949 |
+|               0.0008 |                     0.5 |    5.3947 |
+|               0.0008 |                     0.8 |    5.3946 |
+|               0.0022 |                     0.2 |    5.3963 |
+|               0.0022 |                     0.5 |    5.395  |
+|               0.0022 |                     0.8 |    5.3941 |
+|               0.006  |                     0.2 |    5.4066 |
+|               0.006  |                     0.5 |    5.3993 |
+|               0.006  |                     0.8 |    5.3946 |
+|               0.0167 |                     0.2 |    5.4583 |
+|               0.0167 |                     0.5 |    5.4276 |
+|               0.0167 |                     0.8 |    5.4024 |
+|               0.0464 |                     0.2 |    5.6111 |
+|               0.0464 |                     0.5 |    5.5389 |
 |               0.0464 |                     0.8 |    5.4527 |
-|               0.1292 |                     0.2 |    5.8962 |
+|               0.1292 |                     0.2 |    5.896  |
 |               0.1292 |                     0.5 |    5.7888 |
 |               0.1292 |                     0.8 |    5.6397 |
 |               0.3594 |                     0.2 |    6.4948 |
@@ -109,30 +109,30 @@ elasticnet grid:
 |               1      |                     0.8 |    6.865  |
 best: {'model__alpha': np.float64(0.002154434690031882), 'model__l1_ratio': 0.8}
 
-Lasso zeroed 12 coefficients: ['num__items', 'num__is_value_outlier', 'num__rating', 'num__hour_sin', 'num__hour_cos', 'cat__city_Mumbai', 'cat__city_Pune', 'cat__payment_mode_cod', 'cat__payment_mode_wallet', 'cat__cuisine_Pizza', 'cat__cuisine_South Indian', 'cat__distance_band_medium']
+Lasso zeroed 11 coefficients: ['num__items', 'num__rating', 'num__hour_sin', 'num__hour_cos', 'cat__city_Mumbai', 'cat__city_Pune', 'cat__payment_mode_cod', 'cat__payment_mode_wallet', 'cat__cuisine_Pizza', 'cat__cuisine_South Indian', 'cat__distance_band_medium']
 
 ## Task 5 - Tree ensembles
-RF OOB R² 0.832 | ETA-validation R² 0.826 | test R² (reporting only) 0.831
+RF OOB R² 0.831 | ETA-validation R² 0.825 | test R² (reporting only) 0.830
 
 Impurity importance (top 5):
 |                          |   importance |
 |:-------------------------|-------------:|
-| num__distance_km         |       0.4191 |
-| num__avg_prep_min        |       0.1354 |
-| cat__distance_band_long  |       0.1171 |
-| num__distance_x_rain     |       0.0737 |
-| cat__distance_band_short |       0.0669 |
+| num__distance_km         |       0.415  |
+| num__avg_prep_min        |       0.135  |
+| cat__distance_band_long  |       0.1344 |
+| num__distance_x_rain     |       0.0645 |
+| cat__distance_band_short |       0.0552 |
 
 Permutation importance on ETA validation (top 5, RMSE increase):
 |               |   importance |
 |:--------------|-------------:|
-| distance_km   |      10.6418 |
-| restaurant_id |       2.853  |
-| weather       |       2.0829 |
-| order_ts      |       0.7823 |
-| rider_load    |       0.5784 |
+| distance_km   |      10.6264 |
+| restaurant_id |       2.843  |
+| weather       |       2.0904 |
+| order_ts      |       0.79   |
+| rider_load    |       0.5812 |
 
-XGBoost early stopping best iteration: 150
+XGBoost early stopping best iteration: 125
 
 ## Task 6 - Final model
 Chosen: lasso (R04) params {"alpha": 0.016681005372000592}
@@ -161,4 +161,4 @@ By distance band:
 Distance missing: n 85, RMSE 13.092, resid std 13.142
 
 ## Task 8 - Artefact
-`models/eta_pipeline.joblib` size 0.00 MB, SHA-256 `b6fadbed43ff0846857eb0b886f6f070f7ea30cc166fea64ebe1d721b7d01461`
+`models/eta_pipeline.joblib` size 0.00 MB, SHA-256 `2df85f07bc365af74f1c7bd2447790ffbdf5b7176eb8b3e6439983795dfb9284`

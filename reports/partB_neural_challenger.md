@@ -48,11 +48,11 @@ Best weights saved to models/cancel_mlp.pt (23.9 KB). Reloaded into a freshly co
 Only load model files from sources you trust: loading can execute arbitrary code.
 
 ## Task 21 - Neural network vs best Stage 2 model (test set)
-Threshold rule: lowest expected cost (120 x FN + 15 x FP, per 1,000 orders) over 0.05 to 0.95 in steps of 0.01. Network threshold **0.67** (chosen on validation predictions); Stage 2 model (a_logreg_default) threshold **0.12** (chosen on training out-of-fold predictions). The test set chose neither.
+Threshold rule: lowest expected cost (120 x FN + 15 x FP, per 1,000 orders) over 0.05 to 0.95 in steps of 0.01. Network threshold **0.67** (chosen on validation predictions); Stage 2 model (a_logreg_default) threshold **0.10** (chosen on training out-of-fold predictions). The test set chose neither.
 | model                     |   threshold |   pr_auc |   recall |   precision |   cost_per_1000_inr |   tn |   fp |   fn |   tp |
 |:--------------------------|------------:|---------:|---------:|------------:|--------------------:|-----:|-----:|-----:|-----:|
 | PyTorch MLP (64-32)       |        0.67 |   0.2769 |   0.4586 |      0.2338 |              5744.1 | 1999 |  236 |   85 |   72 |
-| Stage 2: a_logreg_default |        0.12 |   0.3367 |   0.5414 |      0.2457 |              5248.7 | 1974 |  261 |   72 |   85 |
+| Stage 2: a_logreg_default |        0.10 |   0.3367 |   0.6051 |      0.2194 |              5229.9 | 1897 |  338 |   62 |   95 |
 No-skill PR-AUC on the test set = 0.0656.
 
-**Recommendation (74 words):** Serve the Stage 2 a_logreg_default model. Its test cost is 5249 INR per 1,000 orders against 5744 for the network, and its PR-AUC is 0.337 against 0.277, so the network does not earn a clear accuracy gain. The linear model is easier to interpret (coefficients, SHAP), cheaper to run and maintain (scikit-learn only, a tiny file, no GPU or PyTorch), and easier to audit. Revisit the network if more data or features are added.
+**Recommendation (74 words):** Serve the Stage 2 a_logreg_default model. Its test cost is 5230 INR per 1,000 orders against 5744 for the network, and its PR-AUC is 0.337 against 0.277, so the network does not earn a clear accuracy gain. The linear model is easier to interpret (coefficients, SHAP), cheaper to run and maintain (scikit-learn only, a tiny file, no GPU or PyTorch), and easier to audit. Revisit the network if more data or features are added.

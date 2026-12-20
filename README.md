@@ -1,4 +1,4 @@
-﻿# Zomato Orders – Capstone Project
+# Zomato Orders – Capstone Project
 
 
 Cleaning, delivery-time prediction, cancellation prediction and anomaly detection on ~12,000 food-delivery orders.
@@ -81,19 +81,19 @@ The model cuts RMSE by 61.5% compared with the baseline, beating the 30% target 
 
 
 ### Cancellation model
-Logistic regression with default settings (`a_logreg_default`), chosen by best mean cross-validated PR-AUC (0.262; near-tie with the class-weighted version). Only 6.6% of orders are cancelled, so the decision threshold is set to 0.12 by minimising cost (INR 120 per missed cancellation, INR 15 per false alarm).
+Logistic regression with default settings (`a_logreg_default`), chosen by best mean cross-validated PR-AUC (0.2635; near-tie with the class-weighted version). Only 6.6% of orders are cancelled, so the decision threshold is set to 0.10 by minimising cost (INR 120 per missed cancellation, INR 15 per false alarm).
 `refund_issued` and `delivery_time_min` excluded as leakage (with them, test ROC-AUC jumps to 0.997).
 
-| Metric (test set, threshold 0.12) | Value |
+| Metric (test set, threshold 0.10) | Value |
 |---|---|
 | ROC-AUC | 0.779 |
 | PR-AUC | 0.337 (no-skill baseline 0.066) |
-| Recall (cancelled) | 0.54 |
-| Precision (cancelled) | 0.25 |
-| Cost | INR 5,249 per 1,000 orders |
+| Recall (cancelled) | 0.61 |
+| Precision (cancelled) | 0.22 |
+| Cost | INR 5,230 per 1,000 orders |
 
-The model catches 54% of cancellations, and its flags are about 3.7× more precise than random (0.246 vs 0.066).
-Accuracy (0.86) is not used as the main metric, because always predicting "not cancelled" would score about 0.93.
+The model catches 61% of cancellations, and its flags are about 3.3× more precise than random (0.219 vs 0.066).
+Accuracy (0.83) is not used as the main metric, because always predicting "not cancelled" would score about 0.93.
 (source: `reports/partB_cancel_risk.md`)
 
 
@@ -104,7 +104,7 @@ Accuracy (0.86) is not used as the main metric, because always predicting "not c
 
 
 It also tests a neural network as a challenger to the logistic-regression cancellation model.
-The PyTorch MLP (64-32) scored test PR-AUC 0.277 and cost INR 5,744 per 1,000 orders, against 0.337 and INR 5,249 for logistic regression, so the simpler model is kept.
+The PyTorch MLP (64-32) scored test PR-AUC 0.277 and cost INR 5,744 per 1,000 orders, against 0.337 and INR 5,230 for logistic regression, so the simpler model is kept.
 
 
 ### Leakage
@@ -230,10 +230,10 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 |---|---|
 | ETA model RMSE | 5.434 min vs a baseline of 14.123 min (62% lower; the gate requires at least 30%) |
 | Cancel model PR-AUC | 0.337 vs a positive rate of 0.066 (5.1 times random; the gate requires at least 2 times) |
-| Cancel threshold | 0.120 (`models/cancel_threshold.json`) |
+| Cancel threshold | 0.100 (`models/cancel_threshold.json`) |
 | Release gates | Results in `reports/gates_result.json` |
 | Latency | Results in `reports/latency_results.json` |
-| Human oversight | 5% of orders go to human review; the medium and high bands catch about 54% of cancellations |
+| Human oversight | 5% of orders go to human review; the medium and high bands catch about 61% of cancellations |
 
 ### Outputs
 
@@ -246,7 +246,7 @@ docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence
 
 ### Known limitations
 
-- - One global threshold treats cities unevenly. Mumbai is over-flagged (flag rate 0.190 vs 0.122 in Delhi; flag-rate ratio 0.642) and Bengaluru has the lowest recall (0.455). Flags in those cities go to a human until per-city thresholds can be tested on more data.
+- One global threshold treats cities unevenly. Mumbai is over-flagged (flag rate 0.217 vs 0.151 in Delhi; flag-rate ratio 0.696) and Delhi has the lowest recall (0.560). Flags in those cities go to a human until per-city thresholds can be tested on more data.
 - - Each city has only about 25-41 cancellations in the test set, so the fairness numbers are noisy.
 - All data is synthetic. The privacy controls describe how real data would be handled.
 - No order is ever cancelled or refused automatically.

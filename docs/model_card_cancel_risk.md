@@ -18,14 +18,14 @@ Estimates the probability that an order will be cancelled, so operations staff c
 - Dummy "never cancelled" accuracy: 0.9344
 - No-skill PR-AUC: 0.0656
 - Model PR-AUC: 0.337
-- Threshold: 0.12 (chosen on training out-of-fold probabilities only)
-- At 0.12: recall 0.4777, precision 0.2149, cost 5,824.6 INR per 1,000 orders (TN 1964, FP 274, FN 82, TP 75)
+- Threshold: 0.10 (chosen on training out-of-fold probabilities only)
+- At 0.10: recall 0.6051, precision 0.2194, cost 5,229.9 INR per 1,000 orders (TN 1897, FP 338, FN 62, TP 95)
 - At 0.5 for comparison: recall 0.0637, precision 0.5556, cost 7,415.4 INR per 1,000 orders
 
 ## Limitations
 - Cancellations are rare, so per-city figures rest on few positive cases and can be noisy.
 - The model catches about half of cancellations, and about 4 in 5 flagged orders are not cancelled.
-- The 0.12 threshold assumes a missed cancellation costs 120 INR and a wasted intervention costs 15 INR. If these costs change, the threshold must be re-derived.
+- The 0.10 threshold assumes a missed cancellation costs 120 INR and a wasted intervention costs 15 INR. If these costs change, the threshold must be re-derived.
 - The data is synthetic.
 
 ## Ethical considerations

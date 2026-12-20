@@ -1,4 +1,4 @@
-﻿# Model card: delivery-time (ETA) regression
+# Model card: delivery-time (ETA) regression
 
 ## Intended use
 Shows customers an estimated delivery time in minutes when they place an order. It is not used to dispatch riders or to make decisions about individual customers.
@@ -13,7 +13,7 @@ Shows customers an estimated delivery time in minutes when they place an order. 
 ## Metrics (test set)
 - Baseline RMSE (predict training mean): 14.213 minutes
 - Final model RMSE: 5.344 minutes
-- Final model MAE: 4.070 minutes
+- Final model MAE: 4.095 minutes
 - Final model R-squared: 0.852
 - Reduction versus baseline: 61.5 percent (target: at least 30 percent)
 - Per-city and per-distance-band RMSE: see reports/partB_eta_model.md, Task 7.

@@ -30,8 +30,8 @@ def md(s=""):
 COST_FN, COST_FP = 120, 15
 
 # ---------- data ----------
-train = pd.read_csv("data/train.csv")
-test = pd.read_csv("data/test.csv")
+train = pd.read_csv("data/train.csv").drop(columns=["is_value_outlier"], errors="ignore")
+test = pd.read_csv("data/test.csv").drop(columns=["is_value_outlier"], errors="ignore")
 freq_counts = train["restaurant_id"].value_counts().to_dict()
 y = train["cancelled"].astype(int).reset_index(drop=True)
 y_test = test["cancelled"].astype(int).reset_index(drop=True)

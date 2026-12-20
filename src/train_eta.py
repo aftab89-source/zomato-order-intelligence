@@ -30,7 +30,7 @@ train_all = pd.read_csv("data/train.csv")
 test_all = pd.read_csv("data/test.csv")
 data_version = hashlib.sha256(open("data/train.csv", "rb").read()).hexdigest()
 freq_counts = train_all["restaurant_id"].value_counts().to_dict()   # once, training set only
-keep = lambda d: d[d[TARGET].notna() & (d["cancelled"] == 0)].reset_index(drop=True)
+keep = lambda d: d[d[TARGET].notna() & (d["cancelled"] == 0)].drop(columns=["is_value_outlier"], errors="ignore").reset_index(drop=True)
 train, test = keep(train_all), keep(test_all)
 y, y_test = train[TARGET], test[TARGET]
 tr80, val20 = eta_val_split(train)
